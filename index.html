@@ -623,9 +623,9 @@ function renderTeams() {
     else if (diff === 0) td.innerHTML = '<div class="val dimtxt">متساوي</div>';
     else {
       const lead = diff > 0 ? "أ" : "ب";
-      const pct = (va && vb) ? Math.round(Math.abs(diff) / Math.max(va, vb) * 100) : 0;
+      const pct = (va && vb) ? Math.round(Math.abs(diff) / Math.max(va, vb) * 100) : null;
       td.innerHTML = '<div class="val" style="color:' + (diff > 0 ? "#7dd3fc" : "#fda4af") + '"><span dir="ltr">+' + short(Math.abs(diff)) + '</span></div>' +
-        '<div class="sub">لصالح فريق ' + lead + ' · ' + pct + '%</div>';
+        '<div class="sub">لصالح فريق ' + lead + (pct != null ? ' · ' + pct + '%' : '') + '</div>';
     }
     tr.appendChild(td);
     tb.appendChild(tr);
