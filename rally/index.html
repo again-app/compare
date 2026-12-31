@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>حاسبة ضرر الحشد والحامية — Whiteout Survival</title>
+<style>
+  :root{
+    --bg:#0a0f17;
+    --bg2:#0f1622;
+    --card:#141d2b;
+    --card2:#1a2536;
+    --line:#243349;
+    --txt:#e8eef7;
+    --dim:#8fa3bd;
+    --dim2:#61758f;
+    --ice:#6fd3ff;
+    --ice2:#2b6f8f;
+    --gold:#ffc857;
+    --red:#ff7a7a;
+    --green:#5ee0a0;
+    --purple:#b79cff;
+    --off:#6fd3ff;
+    --def:#b79cff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% 0%, #16243a 0%, transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"SF Arabic","Geeza Pro","Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;
+    font-size:15px;line-height:1.55;
+    padding:0 0 40px;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 14px}
+
+  header{padding:20px 0 10px;text-align:center}
+  header h1{margin:0;font-size:19px;font-weight:700;letter-spacing:0}
+  header .sub{margin-top:5px;font-size:11.5px;color:var(--dim2);letter-spacing:.4px}
+
+  .card{
+    background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:13px;
+    margin-bottom:11px;
+  }
+  .card h2{
+    margin:0 0 10px;font-size:12px;font-weight:600;color:var(--dim);
+    display:flex;align-items:center;gap:7px;letter-spacing:.3px
+  }
+  .card h2 .n{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:19px;height:19px;border-radius:6px;background:#22334a;color:var(--ice);
+    font-size:11px;font-weight:700
+  }
+
+  /* mode */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mode{
+    appearance:none;border:1px solid var(--line);background:#111a26;color:var(--dim);
+    border-radius:11px;padding:11px 8px;font-size:13.5px;font-weight:600;
+    font-family:inherit;cursor:pointer;transition:.15s;text-align:center
+  }
+  .mode small{display:block;font-size:10px;font-weight:400;color:var(--dim2);margin-top:2px}
+  .mode[aria-pressed="true"]{background:#16273c;border-color:var(--ice2);color:#fff;box-shadow:0 0 0 1px var(--ice2) inset}
+  .mode[aria-pressed="true"] small{color:#9fc4da}
+
+  /* ratio */
+  .ratio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .rfield{background:#111a26;border:1px solid var(--line);border-radius:10px;padding:7px 9px;display:flex;align-items:center;gap:6px}
+  .rfield label{font-size:10.5px;color:var(--dim2);flex:1}
+  .rfield input{
+    width:46px;background:transparent;border:0;color:var(--txt);font-family:inherit;
+    font-size:15px;font-weight:700;text-align:center;padding:0;outline:none
+  }
+  .presets{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .preset{
+    appearance:none;border:1px solid var(--line);background:#111a26;color:var(--dim);
+    border-radius:8px;padding:4px 9px;font-size:11px;font-family:inherit;cursor:pointer
+  }
+  .preset:active{background:#1b2a3d}
+
+  /* slots */
+  .slot{
+    display:grid;grid-template-columns:22px minmax(0,1fr);gap:9px;align-items:start;
+    padding:9px 0;border-top:1px solid #1b2637
+  }
+  .slot>div:last-child{min-width:0}
+  .slot:first-of-type{border-top:0;padding-top:2px}
+  .idx{
+    width:22px;height:22px;border-radius:7px;background:#22334a;color:var(--dim);
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:6px
+  }
+  .slot.leader .idx{background:#2a2438;color:var(--purple)}
+  .slot.joiner .idx{background:#1d2f3d;color:var(--ice)}
+  select{
+    width:100%;appearance:none;background:#0e1724 url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2361758f'/%3E%3C/svg%3E") no-repeat left 11px center;
+    border:1px solid var(--line);border-radius:9px;color:var(--txt);
+    font-family:inherit;font-size:14px;padding:9px 10px;padding-left:28px;outline:none;
+    min-width:0;text-overflow:ellipsis
+  }
+  select:focus{border-color:var(--ice2)}
+  .rowline{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+  .lvl{
+    width:auto;flex:0 0 auto;
+    appearance:none;background:#0e1724;border:1px solid var(--line);border-radius:8px;
+    color:var(--dim);font-family:inherit;font-size:11.5px;padding:5px 7px;padding-left:18px;outline:none;
+    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%2361758f'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:left 6px center
+  }
+  .lvl.low{color:var(--gold);border-color:#4a3a17}
+  .tag{
+    font-size:11px;padding:4px 8px;border-radius:7px;background:#111a26;
+    border:1px solid var(--line);color:var(--dim);white-space:nowrap
+  }
+  .tag b{color:var(--txt);font-weight:700}
+  .tag.g{color:var(--green);border-color:#1e3f31}
+  .tag.m{color:var(--dim2)}
+  .tag.w{color:var(--gold);border-color:#4a3a17}
+  .tag.x{color:var(--dim2)}
+  .grow{flex:1}
+  .lsk{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:4px}
+  .lskn{font-size:11.5px;color:#9fb0c6;font-weight:600}
+
+  /* result */
+  .result{
+    background:linear-gradient(165deg,#16273c 0%,#101a28 70%);
+    border:1px solid #29445e;border-radius:16px;padding:16px 14px;margin-bottom:11px;
+    position:relative;overflow:hidden
+  }
+  .result::after{
+    content:"";position:absolute;inset:auto -30% -60% -30%;height:120px;
+    background:radial-gradient(50% 100% at 50% 0%,rgba(111,211,255,.16),transparent 70%);pointer-events:none
+  }
+  .result .cap{font-size:11px;color:#9fc4da;letter-spacing:.5px}
+  .big{direction:ltr;text-align:right;font-size:46px;font-weight:800;line-height:1.05;margin:2px 0 0;letter-spacing:-1px;color:#fff}
+  .big .x{font-size:26px;color:var(--ice);vertical-align:6px;margin-left:1px}
+  .result .pct{font-size:13px;color:var(--ice);font-weight:600;margin-top:3px}
+  .math{
+    direction:ltr;justify-content:flex-start;
+    margin-top:12px;padding-top:11px;border-top:1px solid #22364c;
+    display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-variant-numeric:tabular-nums
+  }
+  .fchip{
+    background:#0d1a26;border:1px solid #24405a;border-radius:8px;padding:3px 7px;
+    font-size:12px;color:#cfe6f5;white-space:nowrap
+  }
+  .fchip .fl{color:var(--ice);font-weight:700;margin-left:3px}
+  .math .op{color:#3f5a75;font-size:12px}
+  .math .eq{color:var(--dim);font-size:12px;margin:0 2px}
+  .math .tot{color:#fff;font-weight:700;font-size:13px}
+  .mathnote{font-size:10.5px;color:var(--dim2);margin-top:8px;line-height:1.5}
+
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .mini .k{font-size:10.5px;color:var(--dim2)}
+  .mini .v{direction:ltr;font-size:20px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
+  .mini .d{font-size:10.5px;color:var(--dim);margin-top:2px;line-height:1.45}
+
+  /* families */
+  .fam{display:grid;gap:6px}
+  .frow{
+    display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;
+    background:#111a26;border:1px solid var(--line);border-radius:10px;padding:7px 9px
+  }
+  .frow.off{border-right:2px solid #2b6f8f}
+  .frow.def{border-right:2px solid #4a3d6b}
+  .frow.empty{opacity:.55;background:#0e1622}
+  .frow.dup{border-color:#4a3a17;background:#171407}
+  .fb{
+    width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    font-size:11.5px;font-weight:800;background:#1b2c40;color:var(--ice)
+  }
+  .frow.def .fb{background:#241f38;color:var(--purple)}
+  .frow.empty .fb{background:#18202c;color:var(--dim2)}
+  .fname{font-size:12.5px;font-weight:600;line-height:1.3}
+  .fwho{font-size:10.5px;color:var(--dim2);margin-top:1px;line-height:1.35}
+  .fval{direction:ltr;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  .fval s{display:block;font-size:9.5px;color:var(--dim2);font-weight:400;text-align:left}
+
+  /* warnings */
+  .warn{
+    display:flex;gap:8px;align-items:flex-start;background:#191307;border:1px solid #4a3a17;
+    border-radius:10px;padding:9px 10px;margin-bottom:7px;font-size:12px;line-height:1.5
+  }
+  .warn .i{color:var(--gold);font-weight:800;flex:0 0 auto;font-size:13px}
+  .warn.bad{background:#1a0f10;border-color:#4d2226}
+  .warn.bad .i{color:var(--red)}
+  .warn b{color:#fff;font-weight:700}
+  .ok{
+    display:flex;gap:8px;align-items:center;background:#0d1a16;border:1px solid #1e3f31;
+    border-radius:10px;padding:9px 10px;font-size:12px;color:#9fdcbf
+  }
+
+  /* excluded */
+  .ex{font-size:11.5px;color:var(--dim);line-height:1.6}
+  .ex .h{color:var(--txt);font-weight:700;font-size:12px;margin-bottom:2px}
+  .ex ul{margin:4px 0 10px;padding-right:15px}
+  .ex li{margin-bottom:3px}
+  .ex li .why{color:var(--dim2)}
+  .ex li:last-child{margin-bottom:0}
+
+  .legend{display:flex;gap:10px;font-size:10.5px;color:var(--dim2);margin-top:9px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-left:4px;vertical-align:1px}
+  .legend .o{background:#2b6f8f}
+  .legend .d{background:#4a3d6b}
+
+  footer{font-size:10.5px;color:var(--dim2);line-height:1.6;padding:4px 2px 0}
+  footer a{color:#6f9fc0;text-decoration:none}
+  footer .src{margin-bottom:5px}
+  .disclaimer{margin-top:8px;padding-top:8px;border-top:1px solid #1b2637}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>حاسبة ضرر الحشد والحامية</h1>
+  <div class="sub">13 مهارة · 9 عائلات · <span dir="ltr">Whiteout Survival</span></div>
+</header>
+
+<div class="card">
+  <div class="modes">
+    <button class="mode" id="mAtk" aria-pressed="true">هجوم <small>انت اللي بتضرب</small></button>
+    <button class="mode" id="mDef" aria-pressed="false">دفاع <small>انت اللي بتحمي</small></button>
+  </div>
+  <div id="modeNote" class="mathnote"></div>
+</div>
+
+<div class="card">
+  <h2><span class="n">0</span> نسبة الجنود</h2>
+  <div class="ratio">
+    <div class="rfield"><label>مشاة</label><input id="rInf" type="number" min="0" max="100" step="1" value="50" inputmode="numeric"></div>
+    <div class="rfield"><label>رماحين</label><input id="rLan" type="number" min="0" max="100" step="1" value="1" inputmode="numeric"></div>
+    <div class="rfield"><label>رماة</label><input id="rMark" type="number" min="0" max="100" step="1" value="49" inputmode="numeric"></div>
+  </div>
+  <div class="presets">
+    <button class="preset" dir="ltr" data-r="50,1,49">50 / 1 / 49</button>
+    <button class="preset" dir="ltr" data-r="60,40,0">60 / 40</button>
+    <button class="preset" dir="ltr" data-r="50,20,30">50 / 20 / 30</button>
+    <button class="preset" dir="ltr" data-r="40,0,60">40 / 0 / 60</button>
+    <button class="preset" dir="ltr" data-r="48,4,48">48 / 4 / 48</button>
+  </div>
+  <div class="mathnote">المهارات المقفولة على نوع جيش واحد بتتحسب بنسبته من جيشك. غيّر النسبة لو جيشك مختلف.</div>
+</div>
+
+<div class="card" id="leaderCard">
+  <h2><span class="n">1</span> القائد — تلات أبطال <span class="grow"></span><span class="tag m" id="leaderCount"></span></h2>
+  <div id="leaders"></div>
+  <div class="mathnote">مهارات القائد التلاتة بتتحسب كلها لكل بطل = ٩ مهارات. الكل على Lv5.</div>
+</div>
+
+<div class="card" id="joinerCard">
+  <h2><span class="n">2</span> المنضمين — أربعة <span class="grow"></span><span class="tag m" id="joinerCount"></span></h2>
+  <div id="joiners"></div>
+  <div class="mathnote">من كل منضم بتتحسب أول مهارة Expedition بس (البطل اللي في أول خانة)، واللعبة بتاخد أعلى ٤ مستويات.</div>
+</div>
+
+<div class="result" id="result"></div>
+
+<div class="duo" id="duo"></div>
+
+<div class="card">
+  <h2><span class="n">3</span> العائلات</h2>
+  <div class="fam" id="famTable"></div>
+  <div class="legend">
+    <span><i class="o"></i>هجومية — في البسط</span>
+    <span><i class="d"></i>دفاعية — في المقام</span>
+  </div>
+</div>
+
+<div class="card" id="warnCard">
+  <h2><span class="n">4</span> تحذيرات</h2>
+  <div id="warns"></div>
+</div>
+
+<div class="card" id="exCard">
+  <h2><span class="n">5</span> مهارات مش داخلة في الرقم</h2>
+  <div class="ex" id="excluded"></div>
+</div>
+
+<footer>
+  <div class="src"><b>المصادر:</b></div>
+  <div class="src">· <a href="https://blog.astris.kr/en/posts/adb04f46-d525-46a6-810c-940b72f26c77">blog.astris.kr — Rally Comps × Joiner Skills × the Damage Formula</a> (تصنيف العائلات المختبر، تحديث 2026-10-17)</div>
+  <div class="src">· <a href="https://wosunraveled.com/en/battles/rally-and-garrison">wosunraveled.com — Rally and Garrison</a> (أول مهارة لكل بطل، Lv5)</div>
+  <div class="src">· <a href="https://www.whiteoutsurvival-community.com/tools/wiki/heroes/eleonora.html">WSCO Community Wiki — hero pages</a> (نصوص مهارات Expedition لكل بطل)</div>
+  <div class="src">· <a href="https://centurygames.helpshift.com/hc/en/64-whiteout-survival/section/1456-combat-faq/">Century Games — Combat FAQ</a> (مهارات المنضمين بتتجمع مع مهارات القائد)</div>
+  <div class="disclaimer">
+    الأرقام Lv5. المهارات الثابتة بتتحسب بقيمتها، والنسبية بقيمتها المتوقعة (الاحتمال × القيمة). المهارات الدورية (كل كام ضربة أو دورة) والضربات الإضافية والكريت والتفادي مش داخلة — موجودة في القسم ٥ بسبب استبعادها.
+    الصفحة شغالة أوفلاين: مفيش أي طلب خارجي.
+  </div>
+</footer>
+
+</div>
+
+<script>
+/* ============================================================
+   البيانات
+   n = اسم المهارة · e = التأثيرات [{f:عائلة, v:قيمة Lv5 %, l:قفل نوع}]
+   x = سبب الاستبعاد · c = كلاس البطل · g = الجيل · L = بيتقاد؟
+   العائلات: A ضرر · B هجوم · E قتل · F دفاع العدو ناقص · G العدو ياخد أكتر
+             C صحة · D ضرر متلقي أقل · H هجوم العدو ناقص · I قتل العدو ناقص
+   ============================================================ */
+var FAM = {
+  A:{ar:'ضرر',      en:'damage dealt',        off:1},
+  B:{ar:'هجوم',     en:'attack',              off:1},
+  E:{ar:'قتل',      en:'lethality',           off:1},
+  F:{ar:'دفاع العدو ناقص', en:'enemy defence down', off:1},
+  G:{ar:'العدو ياخد أكتر', en:'enemy takes more',   off:1},
+  C:{ar:'صحة',      en:'health',              off:0},
+  D:{ar:'ضرر متلقي أقل', en:'damage taken down', off:0},
+  H:{ar:'هجوم العدو ناقص', en:'enemy attack down', off:0},
+  I:{ar:'قتل العدو ناقص', en:'enemy lethality down', off:0}
+};
+var WHY = {
+  periodic:'دورية — كل كام ضربة أو دورة، محتاجة حساب وقت تشغيل',
+  extraHit:'ضربة أو ضرر إضافي — طبقة تالتة، مش باف',
+  crit:'معدل كريت — مش من التسع عائلات',
+  defStat:'إحصاءة دفاع — بتتحسب في طبقة الإحصاءات مش في العائلات',
+  shield:'درع — مفيش نسبة ثابتة',
+  vsType:'مشروطة بنوع جيش العدو',
+  enemyShare:'مشروطة بنسبة جيش العدو (مش معروفة)',
+  enemyDealt:'تقليل «ضرر العدو المُحدَث» — عائلة برّة التسع',
+  normalOnly:'على الضربات العادية بس — محتاجة نسبة الضرر العادي',
+  dodge:'تفادي — مش باف',
+  resource:'موارد وبناء — مالهاش علاقة بالقتال',
+  fading:'بتقل مع كل ضربة',
+  layer3:'تعديل على سرعة الهجوم — طبقة تانية',
+  stun:'صعق',
+  vsBeast:'ضد الوحوش في الحشد بس'
+};
+var CLS = {inf:'مشاة', lan:'رماحين', mark:'رماة'};
+
+var HEROES = [
+/* ---------- قادة (٣ مهارات) ---------- */
+{n:'Eleonora', ar:'إيلينورا', c:'inf', g:11, L:1, s:[
+  {n:'Scorching Sun', e:[{f:'C',v:25}]},
+  {n:'Solaris Nexus', e:[{f:'D',v:10,l:'inf'},{f:'A',v:10,l:'mark'}]},
+  {n:'Soaring Flame', x:'periodic'}]},
+{n:'Rufus', ar:'روفورس', c:'mark', g:11, L:1, s:[
+  {n:'Inferno Regiment', e:[{f:'B',v:25}]},
+  {n:'Armor Crush', x:'extraHit'},
+  {n:'Wrathful Quake', e:[{f:'I',v:10}]}]},
+{n:'Gatot', ar:'جاتوت', c:'inf', g:8, L:1, s:[
+  {n:'Golden Guard', x:'defStat'},
+  {n:"King's Bestowal", x:'shield'},
+  {n:'Royal Legion', e:[{f:'H',v:25}]}]},
+{n:'Gregory', ar:'جريجوري', c:'inf', g:10, L:1, s:[
+  {n:'Legion of the Sun', e:[{f:'B',v:15}]},
+  {n:'Charged Assault', x:'crit'},
+  {n:'Unbroken', e:[{f:'D',v:20,l:'inf'}]}]},
+{n:'Blanchette', ar:'بلانشيت', c:'mark', g:10, L:1, s:[
+  {n:'Armed to the Teeth', e:[{f:'E',v:25}]},
+  {n:'Blood Hunter', x:'periodic'},
+  {n:'Crimson Sniper', x:'vsType'}]},
+{n:'Freya', ar:'فريا', c:'lan', g:10, L:1, s:[
+  {n:'Fog of War', e:[{f:'H',v:20}]},
+  {n:'Blood Moon Scythe', x:'extraHit'},
+  {n:"Night's Vengeance", e:[{f:'D',v:15,l:'im'},{f:'A',v:15,l:'im'}]}]},
+{n:'Hendrik', ar:'هندريك', c:'mark', g:8, L:1, s:[
+  {n:"Worm's Ravage", e:[{f:'F',v:25}]},
+  {n:'Armor of Barnacles', x:'defStat'},
+  {n:"Dagon's Heir", x:'periodic'}]},
+{n:'Gwen', ar:'جوين', c:'mark', g:5, L:1, s:[
+  {n:'Eagle Vision', e:[{f:'G',v:25}]},
+  {n:'Air Dominance', x:'periodic'},
+  {n:'Blastmaster', x:'periodic'}]},
+{n:'Norah', ar:'نورا', c:'lan', g:5, L:1, s:[
+  {n:'Combined Arms', e:[{f:'D',v:15,l:'im'},{f:'A',v:15,l:'im'}], ct:'astris يقول 15%، WSCO يقول 10%'},
+  {n:'Sneak Strike', x:'extraHit'},
+  {n:'Momentum', x:'periodic'}]},
+{n:'Bradley', ar:'برادلي', c:'mark', g:7, L:1, s:[
+  {n:"Veteran's Might", e:[{f:'B',v:25}]},
+  {n:'Power Shot', x:'vsType'},
+  {n:'Tactical Assistance', x:'periodic'}]},
+{n:'Magnus', ar:'ماجنوس', c:'inf', g:9, L:1, s:[
+  {n:'Rapacious', e:[{f:'B',v:25}]},
+  {n:'Iron Phalanx', x:'defStat'},
+  {n:'Iceman', e:[{f:'D',v:10,l:'inf'},{f:'A',v:10,l:'mark'}]}]},
+{n:'Sonya', ar:'سونيا', c:'lan', g:8, L:1, s:[
+  {n:'Treasure Hunter', e:[{f:'A',v:20}]},
+  {n:'Bounty Temptation', x:'periodic'},
+  {n:'Torrential Impact', x:'periodic'}]},
+{n:'Lloyd', ar:'لويد', c:'lan', g:11, L:1, s:[
+  {n:'Bird Invasion', e:[{f:'I',v:20}]},
+  {n:'Iceflare Bomb', x:'periodic'},
+  {n:'Frosty Whisper', x:'layer3'}]},
+{n:'Fred', ar:'فريد', c:'lan', g:9, L:1, s:[
+  {n:'Hydraulic Suppression', e:[{f:'I',v:20}]},
+  {n:'Acidification', x:'enemyShare'},
+  {n:'Floodbringer', x:'periodic'}]},
+{n:'Xura', ar:'زورا', c:'mark', g:9, L:1, s:[
+  {n:'Fungal Fog', e:[{f:'D',v:20}]},
+  {n:'Piercing Arrow', x:'periodic'},
+  {n:'Unorthodoxy', e:[{f:'A',v:10,l:'mark'},{f:'D',v:15,l:'mark'}]}]},
+{n:'Gordon', ar:'جوردون', c:'lan', g:7, L:1, s:[
+  {n:'Venom Infusion', x:'periodic'},
+  {n:'Chemical Terror', x:'periodic'},
+  {n:'Toxic Release', x:'periodic'}]},
+{n:'Renee', ar:'ريني', c:'lan', g:6, L:1, s:[
+  {n:'Nightmare Trace', x:'periodic'},
+  {n:'Dreamcatcher', x:'periodic'},
+  {n:'Dreamslice', x:'periodic'}]},
+{n:'Edith', ar:'إيديث', c:'inf', g:7, L:1, s:[
+  {n:'Strategic Balance', e:[{f:'D',v:20,l:'mark'},{f:'A',v:20,l:'lan'}]},
+  {n:'Ironclad', e:[{f:'D',v:20,l:'inf'}]},
+  {n:'Steel Sentinel', e:[{f:'C',v:25}]}]},
+{n:'Ahmose', ar:'أحمس', c:'inf', g:4, L:1, s:[
+  {n:'Viper Formation', x:'periodic'},
+  {n:'Prayer of Flame', e:[{f:'A',v:30,l:'inf'}]},
+  {n:'Blade of Light', e:[{f:'A',v:30,l:'inf'},{f:'G',v:15}]}]},
+{n:'Wayne', ar:'وين', c:'mark', g:6, L:1, s:[
+  {n:'Thunder Strike', x:'extraHit'},
+  {n:'Roundabout Hit', x:'vsType'},
+  {n:'Fleet', x:'crit'}]},
+{n:'Hector', ar:'هيكتور', c:'inf', g:5, L:1, s:[
+  {n:'Survival Instincts', e:[{f:'D',v:20}]},
+  {n:'Rampant', x:'fading'},
+  {n:'Blitz', x:'extraHit'}]},
+{n:'Zinman', ar:'زينمان', c:'mark', g:1, L:1, s:[
+  {n:'Implacable', e:[{f:'C',v:10}]},
+  {n:'Bastionist', x:'resource'},
+  {n:'Positional Batter', e:[{f:'A',v:25}]}]},
+{n:'Philly', ar:'فيلي', c:'lan', g:2, L:1, s:[
+  {n:'Vigor Tactics', e:[{f:'B',v:15}]},
+  {n:'Dosage Boost', x:'extraHit'},
+  {n:'Energizing Shot', e:[{f:'D',v:20}]}]},
+{n:'Molly', ar:'مولي', c:'lan', g:1, L:1, s:[
+  {n:"Snow's Grace", e:[{f:'D',v:20}]},
+  {n:'Ice Dominion', e:[{f:'A',v:25}]},
+  {n:'Youthful Rage', e:[{f:'A',v:25}]}]},
+{n:'Jeronimo', ar:'جيرونيمو', c:'inf', g:1, L:1, s:[
+  {n:'Battle Manifesto', e:[{f:'E',v:25}]},
+  {n:'Swordmentor', e:[{f:'B',v:25}]},
+  {n:'Expert Swordsmanship', e:[{f:'A',v:30}]}]},
+{n:'Mia', ar:'ميا', c:'lan', g:3, L:1, s:[
+  {n:'Bad Luck Streak', e:[{f:'G',v:25}]},
+  {n:'Lucky Charm', e:[{f:'A',v:25}]},
+  {n:'Ritual Deciphering', e:[{f:'D',v:20}]}]},
+{n:'Alonso', ar:'ألونسو', c:'mark', g:2, L:1, s:[
+  {n:'Onslaught', e:[{f:'E',v:20}]},
+  {n:'Iron Strength', x:'enemyDealt'},
+  {n:'Poison Harpoon', e:[{f:'A',v:25}]}]},
+{n:'Logan', ar:'لوجان', c:'inf', g:3, L:1, s:[
+  {n:"Lion's Might", e:[{f:'H',v:20}]},
+  {n:'Lion Intimidation', e:[{f:'D',v:20}]},
+  {n:'Leader Inspiration', e:[{f:'C',v:25}]}]},
+{n:'Reina', ar:'رينا', c:'lan', g:4, L:1, s:[
+  {n:"Assassin's Instinct", x:'normalOnly'},
+  {n:'Swift Jive', x:'dodge'},
+  {n:'Shadow Blade', x:'periodic'}]},
+{n:'Lynn', ar:'لين', c:'mark', g:4, L:1, s:[
+  {n:'Song of Lion', e:[{f:'E',v:20}]},
+  {n:'Melancholic Ballad', x:'enemyDealt'},
+  {n:'Oonai Cadenza', x:'periodic'}]},
+{n:'Flint', ar:'فلينت', c:'inf', g:2, L:1, s:[
+  {n:'Pyromaniac', e:[{f:'A',v:100,l:'inf'}]},
+  {n:'Burning Resolve', e:[{f:'B',v:25}]},
+  {n:'Immolation', e:[{f:'E',v:25}]}]},
+{n:'Natalia', ar:'ناتاليا', c:'inf', g:1, L:1, s:[
+  {n:'Feral Protection', e:[{f:'D',v:20}]},
+  {n:'Queen of the Wild', e:[{f:'B',v:25}]},
+  {n:'Call of the Wild', x:'vsBeast'}]},
+
+/* ---------- منضمين بس (أول مهارة) ---------- */
+{n:'Jessie', ar:'جيسي', c:'lan', g:1, s:[{n:'Stand of Arms', e:[{f:'E',v:25}], ct:'«ضرر» متصنّفة قتل (E) بالاختبار — مصادر تانية بتحطها ضرر (A)'}]},
+{n:'Jasser', ar:'جاسر', c:'mark', g:1, s:[{n:'Tactical Genius', e:[{f:'E',v:25}], ct:'«ضرر» متصنّفة قتل (E) بالاختبار'}]},
+{n:'Seo-yoon', ar:'سيو يون', c:'mark', g:1, s:[{n:'Rallying Beat', e:[{f:'B',v:25}]}]},
+{n:'Patrick', ar:'باتريك', c:'lan', g:1, s:[{n:'Super Nutrients', e:[{f:'C',v:25}]}]},
+{n:'Sergey', ar:'سيرجي', c:'inf', g:1, s:[{n:"Defenders' Edge", e:[{f:'D',v:20}]}]},
+{n:'Bahiti', ar:'باهيتي', c:'mark', g:1, s:[{n:'Sixth Sense', e:[{f:'D',v:20}]}]},
+{n:'Bertha', ar:'بيرثا', c:'mark', g:17, s:[{n:'Dissection', e:[{f:'E',v:25}]}]},
+{n:'Aisling', ar:'آيسلينج', c:'lan', g:16, s:[{n:'Songs of the Ancestors', e:[{f:'A',v:20}]}]},
+{n:'Hank', ar:'هانك', c:'inf', g:15, s:[{n:'Roaring Rage', e:[{f:'E',v:25}]}]},
+{n:'Viveca', ar:'فيفيكا', c:'mark', g:15, s:[{n:'Nightfall Legion', e:[{f:'B',v:25}]}]},
+{n:'Dominic', ar:'دومينيك', c:'inf', g:14, s:[{n:'Mystic Mechanism', e:[{f:'A',v:20}]}]},
+{n:'Hervor', ar:'هيرفور', c:'lan', g:12, s:[{n:'Call For Blood', e:[{f:'E',v:25}]}]},
+{n:'Aurora', ar:'أورورا', c:'mark', g:19, s:[{n:'Frosting Smoke', e:[{f:'H',v:25}]}]},
+{n:'Balor', ar:'بالور', c:'inf', g:19, s:[{n:'Shattering Roar', e:[{f:'I',v:20}]}]},
+{n:'Luca', ar:'لوكا', c:'lan', g:19, s:[{n:'Deep Strike', e:[{f:'F',v:25}]}]},
+{n:'Nikola', ar:'نيكولا', c:'inf', g:18, s:[{n:'Static Frailty', e:[{f:'H',v:25}]}]},
+{n:'Eleanor', ar:'إلينور', c:'mark', g:17, s:[{n:'Theoretical Advantage', e:[{f:'F',v:25}]}]},
+{n:'Ursar', ar:'أورسار', c:'inf', g:16, s:[{n:'Forest Spores', e:[{f:'H',v:25}]}]},
+{n:'Estrella', ar:'إستريلا', c:'mark', g:15, s:[{n:'Corrosive Color', e:[{f:'F',v:25}]}]},
+{n:'Cara', ar:'كارا', c:'lan', g:14, s:[{n:'Smoky Encounter', e:[{f:'I',v:20}]}]},
+{n:'Elif', ar:'إليف', c:'inf', g:14, s:[{n:'Shackling Veil', e:[{f:'H',v:25}]}]},
+{n:'Flora', ar:'فلورا', c:'mark', g:13, s:[{n:'Enmiring Vines', e:[{f:'G',v:25}]}]},
+{n:'Vulcanus', ar:'فولكانوس', c:'lan', g:13, s:[{n:'Raging Storm', e:[{f:'H',v:20}]}]},
+{n:'Ligeia', ar:'ليجيا', c:'mark', g:12, s:[{n:'Nerf Poison', e:[{f:'F',v:25}]}]},
+{n:'Ling Xue', ar:'لينج شيو', c:'', g:1, s:[{n:'Fearsome Aura', e:[{f:'H',v:20}]}]},
+{n:'Lumak Bokan', ar:'لوماك بوكان', c:'', g:1, s:[{n:'Tactical Deception', x:'enemyDealt'}]},
+{n:'Wu Ming', ar:'وو مينج', c:'inf', g:6, s:[{n:"Shadow's Evasion", x:'normalOnly'}]},
+{n:'Aisha', ar:'عائشة', c:'mark', g:18, s:[{n:'Fire Armor', e:[{f:'D',v:25}]}]},
+{n:'Jordan', ar:'جوردان', c:'inf', g:18, s:[{n:'Blessings of the Deep', e:[{f:'C',v:25}]}]},
+{n:'Aiden', ar:'أيدن', c:'inf', g:17, s:[{n:'Starfire Wall', x:'defStat'}]},
+{n:'Seigel', ar:'سيجيل', c:'lan', g:16, s:[{n:'Armor of Night', e:[{f:'C',v:25}]}]},
+{n:'Gisela', ar:'جيزيلا', c:'inf', g:13, s:[{n:'Alloyed Defense', x:'defStat'}]},
+{n:'Karol', ar:'كارول', c:'lan', g:12, s:[{n:'In the Wings', e:[{f:'D',v:20}]}]}
+];
+
+var LEADERS = HEROES.filter(function(h){return h.L});
+var JOINERS = HEROES.slice();
+
+/* ============================================================
+   الحالة
+   ============================================================ */
+var state = {
+  mode:'atk',
+  ratio:[50,1,49],
+  leaders:['Eleonora','Mia','Rufus'],
+  joiners:[{n:'Hendrik',lv:5},{n:'Jessie',lv:5},{n:'Seo-yoon',lv:5},{n:'Gwen',lv:5}]
+};
+
+function byName(n){for(var i=0;i<HEROES.length;i++){if(HEROES[i].n===n)return HEROES[i]}return null}
+
+function shares(){
+  var r = state.ratio.map(function(x){var v=parseFloat(x);return isNaN(v)||v<0?0:v});
+  var t = r[0]+r[1]+r[2];
+  if(t<=0) return {inf:1/3,lan:1/3,mark:1/3,t:0};
+  return {inf:r[0]/t,lan:r[1]/t,mark:r[2]/t,t:t};
+}
+function lockFactor(l, sh){
+  if(!l) return 1;
+  if(l==='inf') return sh.inf;
+  if(l==='lan') return sh.lan;
+  if(l==='mark') return sh.mark;
+  if(l==='im') return sh.inf+sh.mark;
+  return 1;
+}
+
+/* بناء المهارات الـ١٣ */
+function build(){
+  var sh = shares();
+  var out = {A:{sum:0,parts:[]},B:{sum:0,parts:[]},E:{sum:0,parts:[]},F:{sum:0,parts:[]},G:{sum:0,parts:[]},
+             C:{sum:0,parts:[]},D:{sum:0,parts:[]},H:{sum:0,parts:[]},I:{sum:0,parts:[]}};
+  var counted = 0, excluded = [], joinerParts = [];
+
+  state.leaders.forEach(function(name,idx){
+    var h = byName(name); if(!h) return;
+    h.s.forEach(function(sk){
+      if(sk.x){ excluded.push({hero:h, skill:sk, why:sk.x, role:'قائد', slot:idx+1}); return; }
+      counted++;
+      sk.e.forEach(function(ef){
+        var amt = ef.v/100 * lockFactor(ef.l, sh);
+        out[ef.f].sum += amt;
+        out[ef.f].parts.push({hero:h, skill:sk, amt:amt, role:'قائد', lv:5, lock:ef.l});
+      });
+    });
+  });
+
+  state.joiners.forEach(function(p,idx){
+    var h = byName(p.n); if(!h) return;
+    var sk = h.s[0]; if(!sk) return;
+    if(sk.x){ excluded.push({hero:h, skill:sk, why:sk.x, role:'منضم', slot:idx+1}); return; }
+    counted++;
+    var scale = (p.lv||5)/5;
+    sk.e.forEach(function(ef){
+      var amt = ef.v/100 * scale * lockFactor(ef.l, sh);
+      out[ef.f].sum += amt;
+      out[ef.f].parts.push({hero:h, skill:sk, amt:amt, role:'منضم', lv:p.lv||5, lock:ef.l});
+      joinerParts.push({hero:h, f:ef.f, amt:amt, lv:p.lv||5, slot:idx+1});
+    });
+  });
+
+  var offList=['A','B','E','F','G'], defList=['C','D','H','I'];
+  var off=1, def=1;
+  offList.forEach(function(f){off*=1+out[f].sum});
+  defList.forEach(function(f){def*=1+out[f].sum});
+
+  return {fam:out, off:off, def:def, counted:counted, excluded:excluded, joinerParts:joinerParts, offList:offList, defList:defList};
+}
+
+function fmt(v,dec){
+  dec = dec===undefined?3:dec;
+  var s = v.toFixed(dec);
+  s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function pct(v){ return (v-1)*100; }
+
+/* ============================================================
+   الرسم
+   ============================================================ */
+function heroOptions(sel, leadersOnly){
+  var list = leadersOnly ? LEADERS : JOINERS;
+  var byGen = {};
+  list.forEach(function(h){ (byGen[h.g]=byGen[h.g]||[]).push(h) });
+  var gens = Object.keys(byGen).map(Number).sort(function(a,b){return a-b});
+  var html = '<option value="">— اختار بطل —</option>';
+  gens.forEach(function(g){
+    html += '<optgroup label="الجيل '+(g===0?'Epic':g)+'">';
+    byGen[g].sort(function(a,b){return a.n<b.n?-1:1}).forEach(function(h){
+      var sel2 = (h.n===sel)?' selected':'';
+      var bad = h.s[0].x ? ' ⚠' : '';
+      html += '<option value="'+h.n+'"'+sel2+'>'+h.n+' · '+CLS[h.c]+bad+'</option>';
+    });
+    html += '</optgroup>';
+  });
+  return html;
+}
+
+function renderLeaders(){
+  var el = document.getElementById('leaders');
+  var html = '';
+  for(var i=0;i<3;i++){
+    html += '<div class="slot leader"><div class="idx">'+(i+1)+'</div><div>'+
+      '<select data-role="leader" data-i="'+i+'">'+heroOptions(state.leaders[i],true)+'</select>'+
+      '<div class="rowline" id="lmeta'+i+'"></div></div></div>';
+  }
+  el.innerHTML = html;
+  el.querySelectorAll('select').forEach(function(s){
+    s.addEventListener('change',function(){ state.leaders[+s.dataset.i]=s.value; render(); save(); });
+  });
+  var n = state.leaders.filter(function(x){return !!x}).length;
+  document.getElementById('leaderCount').innerHTML = '<b>'+n+'</b> / 3';
+}
+
+function renderJoiners(){
+  var el = document.getElementById('joiners');
+  var html = '';
+  for(var i=0;i<4;i++){
+    var p = state.joiners[i];
+    html += '<div class="slot joiner"><div class="idx">'+(i+1)+'</div><div>'+
+      '<select data-role="joiner" data-i="'+i+'">'+heroOptions(p.n,false)+'</select>'+
+      '<div class="rowline" id="jmeta'+i+'"></div></div></div>';
+  }
+  el.innerHTML = html;
+  el.querySelectorAll('select').forEach(function(s){
+    s.addEventListener('change',function(){
+      state.joiners[+s.dataset.i].n = s.value; render(); save();
+    });
+  });
+}
+
+/* meta lines under selects + levels are built in render() so they always match the math */
+function renderMeta(calc){
+  var sh = shares();
+  for(var i=0;i<3;i++){
+    var box = document.getElementById('lmeta'+i); if(!box) continue;
+    var h = byName(state.leaders[i]);
+    if(!h){ box.innerHTML = ''; continue; }
+    var rows = h.s.map(function(sk){
+      if(sk.x) return '<div class="lsk"><span class="lskn">'+sk.n+'</span><span class="tag x" title="'+WHY[sk.x]+'">✕ مش محسوبة</span></div>';
+      var fams = sk.e.map(function(e){
+        var amt = e.v*lockFactor(e.l,sh);
+        return '<span class="tag g">'+e.f+' +'+fmt(amt,1)+'%'+(e.l?' · '+CLS[e.l==='im'?'inf':e.l]:'')+'</span>';
+      }).join('');
+      return '<div class="lsk"><span class="lskn">'+sk.n+'</span>'+fams+'</div>';
+    }).join('');
+    box.innerHTML = rows + (h.s[0].ct?'<div class="mathnote">⚠ '+h.s[0].ct+'</div>':'');
+  }
+  for(var j=0;j<4;j++){
+    var box2 = document.getElementById('jmeta'+j); if(!box2) continue;
+    var p = state.joiners[j];
+    var h2 = byName(p.n);
+    if(!h2){ box2.innerHTML = ''; continue; }
+    var sk = h2.s[0];
+    var lvSel = '<select class="lvl'+(p.lv<5?' low':'')+'" data-lvl="'+j+'">'+
+      [5,4,3,2,1].map(function(L){return '<option value="'+L+'"'+(L==p.lv?' selected':'')+'>Lv'+L+'</option>'}).join('')+
+      '</select>';
+    var body;
+    if(sk.x){
+      body = '<span class="tag x">مش محسوبة — '+WHY[sk.x]+'</span>';
+    }else{
+      var e0 = sk.e[0];
+      var amt = e0.v*p.lv/5*lockFactor(e0.l,sh);
+      var jp = calc.joinerParts.filter(function(x){return x.hero.n===h2.n});
+      var marg = 0;
+      jp.forEach(function(x){
+        var fv = 1+calc.fam[x.f].sum;
+        var without = 1+calc.fam[x.f].sum - x.amt/1;
+        // marginal on the product (only offensive families change it)
+        if(FAM[x.f].off){ marg += (fv/without - 1); }
+      });
+      body = '<span class="tag g">'+e0.f+' +'+fmt(amt,1)+'%</span>'+
+        (FAM[e0.f].off?'<span class="tag'+(marg>0.0001?' g':' m')+'">'+fmt(marg*100,1)+'% على الرقم</span>':'<span class="tag m">دفاعي</span>');
+    }
+    box2.innerHTML = '<span class="tag">'+sk.n+'</span>'+lvSel+body+(sk.ct?'<div class="mathnote">⚠ '+sk.ct+'</div>':'');
+  }
+  document.querySelectorAll('[data-lvl]').forEach(function(s){
+    s.addEventListener('change',function(){ state.joiners[+s.dataset.lvl].lv=+s.value; render(); save(); });
+  });
+  var nj = state.joiners.filter(function(p){return !!p.n}).length;
+  document.getElementById('joinerCount').innerHTML = '<b>'+nj+'</b> / 4';
+}
+
+function renderResult(calc){
+  var hero = state.mode==='atk' ? {k:'مضاعف الضرر', v:calc.off, note:'الخمس عائلات الهجومية'} :
+                                  {k:'مضاعف المتانة', v:calc.def, note:'الأربع عائلات الدفاعية'};
+  var famList = state.mode==='atk' ? calc.offList : calc.defList;
+  var math = famList.map(function(f){
+    var v = 1+calc.fam[f].sum;
+    return '<span class="fchip"><span class="fl">'+f+'</span>'+fmt(v,3)+'</span>';
+  }).join('<span class="op">×</span>');
+
+  var red = (1-1/calc.def)*100;
+  var secondary = state.mode==='atk'
+    ? 'المتانة <span dir="ltr">×'+fmt(calc.def,2)+'</span> — بتقلل الضرر اللي بيوصلك <span dir="ltr">'+fmt(red,0)+'%</span>'
+    : 'ضرر حاميتك على المهاجم <span dir="ltr">×'+fmt(calc.off,2)+'</span> — <span dir="ltr">+'+fmt(pct(calc.off),0)+'%</span>';
+
+  var main = state.mode==='atk'
+    ? '<div class="big"><span class="x">×</span>'+fmt(calc.off,2)+'</div>'+
+      '<div class="pct"><span dir="ltr">+'+fmt(pct(calc.off),0)+'%</span> ضرر على نفس الجنود</div>'
+    : '<div class="big"><span class="x">×</span>'+fmt(calc.def,2)+'</div>'+
+      '<div class="pct">الضرر اللي بيوصلك = <span dir="ltr">'+fmt(100/calc.def,0)+'%</span> — بتقلله <span dir="ltr">'+fmt(red,0)+'%</span></div>';
+
+  document.getElementById('result').innerHTML =
+    '<div class="cap">'+hero.k+' · '+hero.note+'</div>'+ main +
+    '<div class="math">'+math+'<span class="eq">=</span><span class="tot">'+fmt(hero.v,2)+'</span></div>'+
+    '<div class="mathnote">'+secondary+'</div>'+
+    '<div class="mathnote">SkillMod الكامل (ضرر ÷ متانة) = <b>'+fmt(calc.off/calc.def,2)+'</b> — ده اللي بيقيس التبادل: قد إيه بتضرب مقابل قد إيه بتستحمل.</div>';
+
+  document.getElementById('duo').innerHTML =
+    '<div class="mini"><div class="k">مضاعف الضرر</div><div class="v" style="color:var(--ice)">×'+fmt(calc.off,2)+'</div>'+
+      '<div class="d">A · B · E · F · G</div></div>'+
+    '<div class="mini"><div class="k">مضاعف المتانة</div><div class="v" style="color:var(--purple)">×'+fmt(calc.def,2)+'</div>'+
+      '<div class="d">C · D · H · I</div></div>';
+}
+
+function renderFamilies(calc){
+  var order = ['A','B','E','F','G','C','D','H','I'];
+  var dupFams = {};
+  calc.joinerParts.forEach(function(p){ dupFams[p.f]=(dupFams[p.f]||0)+1 });
+  var html = '';
+  order.forEach(function(f){
+    var d = calc.fam[f], v = 1+d.sum, empty = d.parts.length===0;
+    var who = empty ? 'فاضي' : d.parts.map(function(p){
+      return p.hero.n+(p.role==='منضم'?' ('+p.lv+')':'')+' +'+fmt(p.amt*100,1)+'%';
+    }).join(' · ');
+    var cls = 'frow '+(FAM[f].off?'off':'def')+(empty?' empty':'')+((dupFams[f]||0)>1?' dup':'');
+    html += '<div class="'+cls+'">'+
+      '<div class="fb">'+f+'</div>'+
+      '<div><div class="fname">'+FAM[f].ar+'</div><div class="fwho">'+who+'</div></div>'+
+      '<div class="fval">'+fmt(v,3)+'</div></div>';
+  });
+  document.getElementById('famTable').innerHTML = html;
+}
+
+function renderWarnings(calc){
+  var out = [];
+  var sh = shares();
+
+  // 0. نفس العائلة بين القادة
+  var leadFams = {};
+  calc.fam && Object.keys(calc.fam).forEach(function(f){
+    calc.fam[f].parts.forEach(function(p){
+      if(p.role!=='قائد' || p.amt<0.15) return;
+      (leadFams[f]=leadFams[f]||[]).push(p);
+    });
+  });
+  Object.keys(leadFams).forEach(function(f){
+    var arr = leadFams[f];
+    if(arr.length>1){
+      var nm = arr.map(function(x){return x.hero.n}).join(' + ');
+      out.push({bad:true, t:'<b>'+nm+'</b> في تريو القائد كلهم في عائلة '+f+' ('+FAM[f].ar+') — بيتجموا مش بيتضاربوا. تريو بيغطي عائلات أكتر بيدي رقم أعلى.'});
+    }
+  });
+
+  // 1. نفس العائلة بين المنضمين
+  var fams = {};
+  calc.joinerParts.forEach(function(p){ (fams[p.f]=fams[p.f]||[]).push(p) });
+  Object.keys(fams).forEach(function(f){
+    var arr = fams[f];
+    if(arr.length>1){
+      var names = arr.map(function(x){return x.hero.n}).join(' + ');
+      out.push({bad:true, t:'<b>'+names+'</b> كلهم في عائلة '+f+' ('+FAM[f].ar+') — بيتجموا جمع عادي مش بيتضاربوا. عشان تاخد المضاعفة، فرّقهم على عائلات مختلفة.'});
+    }
+  });
+
+  // 2. مستوى أقل من 5
+  state.joiners.forEach(function(p){
+    if(!p.n) return;
+    if(p.lv<5){
+      var h = byName(p.n);
+      out.push({bad:false, t:'<b>'+p.n+'</b> مهارته Lv'+p.lv+' — بتاخد '+fmt(h.s[0].e?h.s[0].e[0].v*p.lv/5:0,0)+'% بدل '+fmt(h.s[0].e?h.s[0].e[0].v:0,0)+'%. اللعبة بتاخد أعلى ٤ مستويات من كل المنضمين، فمهارتك ممكن تتشال لصالح حد Lv5.'});
+    }
+  });
+
+  // 3. خانة المنضم في عائلة مليانة
+  calc.joinerParts.forEach(function(p){
+    var v = 1+calc.fam[p.f].sum;
+    var gain = (v/(v-p.amt)-1);
+    if(p.amt>0 && gain < 0.18 && FAM[p.f].off){
+      out.push({bad:false, t:'<b>'+p.hero.n+'</b> بيدّي '+fmt(gain*100,0)+'% بس هنا — عائلة '+p.f+' عندها '+fmt(v,2)+' أصلاً من القائد. في عائلة فاضية كان هيدّي '+fmt(p.amt*100,0)+'%.'});
+    }
+  });
+
+  // 4. مفيش منضمين
+  var nj = state.joiners.filter(function(p){return !!p.n}).length;
+  if(nj<4){
+    out.push({bad:false, t:'حاطط <b>'+nj+'</b> منضم من ٤. الخانات الفاضية = ضرر سايب على الأرض.'});
+  }
+
+  var html = out.map(function(w){
+    return '<div class="warn'+(w.bad?' bad':'')+'"><span class="i">'+(w.bad?'!':'·')+'</span><span>'+w.t+'</span></div>';
+  }).join('');
+  if(!html) html = '<div class="ok">✓ مفيش تعارض في المنضمين — العائلات موزّعة، وكلهم Lv5.</div>';
+  document.getElementById('warns').innerHTML = html;
+}
+
+function renderExcluded(calc){
+  var html = '';
+  var byHero = {};
+  calc.excluded.forEach(function(x){ (byHero[x.hero.n]=byHero[x.hero.n]||[]).push(x) });
+  var keys = Object.keys(byHero);
+  if(!keys.length){
+    html = '<div style="color:var(--dim2)">كل مهارات الاختيار الحالي داخلة في الحساب.</div>';
+  }else{
+    html += '<div style="margin-bottom:6px">المهارات دي متجاهلة في الرقم اللي فوق — بسبب استبعادها:</div>';
+    keys.forEach(function(k){
+      html += '<div class="h">'+k+'</div><ul>';
+      byHero[k].forEach(function(x){
+        html += '<li>'+x.skill.n+' <span class="why">— '+WHY[x.why]+'</span></li>';
+      });
+      html += '</ul>';
+    });
+  }
+  document.getElementById('excluded').innerHTML = html;
+}
+
+function renderModeNote(){
+  var el = document.getElementById('modeNote');
+  el.innerHTML = state.mode==='atk'
+    ? 'ك مهاجم انت عايز رقم ضرر عالي يخلّص قبل التايمر — الخمس عائلات الهجومية هي اللي بترفع الرقم، والدفاعية بتقلل اللي بتاخده.'
+    : 'ك مدافع انت بتكسب بالصمود مش بالسرعة. الأربع عائلات الدفاعية هي اللي بتقلل الضرر اللي بيوصلك — كل واحدة بتقسمه، فقيمتها هنا أكبر منها في الهجوم.';
+}
+
+function render(){
+  var calc = build();
+  renderMeta(calc);
+  renderResult(calc);
+  renderFamilies(calc);
+  renderWarnings(calc);
+  renderExcluded(calc);
+  renderModeNote();
+}
+
+/* ============================================================
+   الأحداث
+   ============================================================ */
+function setMode(m){
+  state.mode = m;
+  document.getElementById('mAtk').setAttribute('aria-pressed', m==='atk'?'true':'false');
+  document.getElementById('mDef').setAttribute('aria-pressed', m==='def'?'true':'false');
+  render(); save();
+}
+document.getElementById('mAtk').addEventListener('click',function(){setMode('atk')});
+document.getElementById('mDef').addEventListener('click',function(){setMode('def')});
+
+['rInf','rLan','rMark'].forEach(function(id,i){
+  document.getElementById(id).addEventListener('input',function(e){
+    state.ratio[i] = e.target.value===''?0:parseFloat(e.target.value);
+    render(); save();
+  });
+});
+document.querySelectorAll('.preset').forEach(function(b){
+  b.addEventListener('click',function(){
+    state.ratio = b.dataset.r.split(',').map(Number);
+    document.getElementById('rInf').value = state.ratio[0];
+    document.getElementById('rLan').value = state.ratio[1];
+    document.getElementById('rMark').value = state.ratio[2];
+    render(); save();
+  });
+});
+
+function save(){
+  try{ localStorage.setItem('wos-calc-v1', JSON.stringify(state)) }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem('wos-calc-v1');
+    if(!raw) return;
+    var s = JSON.parse(raw);
+    if(s && s.leaders && s.joiners){
+      state.mode = s.mode||'atk';
+      state.ratio = s.ratio||[50,1,49];
+      state.leaders = s.leaders;
+      state.joiners = s.joiners;
+      document.getElementById('rInf').value = state.ratio[0];
+      document.getElementById('rLan').value = state.ratio[1];
+      document.getElementById('rMark').value = state.ratio[2];
+    }
+  }catch(e){}
+}
+
+load();
+document.getElementById('mAtk').setAttribute('aria-pressed', state.mode==='atk'?'true':'false');
+document.getElementById('mDef').setAttribute('aria-pressed', state.mode==='def'?'true':'false');
+renderLeaders();
+renderJoiners();
+render();
+</script>
+</body>
+</html>
