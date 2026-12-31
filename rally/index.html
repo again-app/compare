@@ -210,6 +210,32 @@
   .legend .o{background:#2b6f8f}
   .legend .d{background:#4a3d6b}
 
+  .optbtns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+  .optbtn{
+    appearance:none;border:1px solid var(--line);background:#111a26;color:var(--dim);
+    border-radius:10px;padding:9px 6px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;
+    text-align:center;line-height:1.3
+  }
+  .optbtn[aria-pressed="true"]{background:#16273c;border-color:var(--ice2);color:#fff}
+  .optbtn.wide{grid-column:1 / -1;font-size:11px;padding:7px 6px}
+  .optrow{
+    display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:center;
+    background:#111a26;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;
+    cursor:pointer
+  }
+  .optrow:active{background:#16273c}
+  .optrow.top{border-color:#2b6f8f;background:linear-gradient(180deg,#132436,#101a28)}
+  .rank{
+    width:24px;height:24px;border-radius:7px;background:#22334a;color:var(--ice);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px
+  }
+  .optrow.top .rank{background:#1d4a63;color:#dff4ff}
+  .optv{font-size:17px;font-weight:800;direction:ltr;text-align:right;line-height:1.2}
+  .optnames{font-size:11.5px;color:#a8b8cc;line-height:1.5;margin-top:1px}
+  .optnames i{font-style:normal;color:var(--ice);font-weight:700}
+  .optnames i.lk{color:var(--gold);border-bottom:1px dotted #6b5a2a}
+  .optnote{font-size:10.5px;color:var(--dim2);line-height:1.55;margin-top:8px}
+  .opthead{font-size:10.5px;color:var(--dim2);margin-bottom:7px}
   footer{font-size:10.5px;color:var(--dim2);line-height:1.6;padding:4px 2px 0}
   footer a{color:#6f9fc0;text-decoration:none}
   footer .src{margin-bottom:5px}
@@ -266,8 +292,18 @@
 
 <div class="duo" id="duo"></div>
 
+<div class="card" id="optCard">
+  <h2><span class="n">★</span> أفضل تشكيلة</h2>
+  <div class="optbtns">
+    <button class="optbtn" id="optJ" aria-pressed="false">أفضل 4 منضمين</button>
+    <button class="optbtn" id="optL" aria-pressed="false">أفضل تريو قائد</button>
+    <button class="optbtn wide" id="optNL" aria-pressed="false">بدون المهارات المقفولة على نوع جيش</button>
+  </div>
+  <div id="optOut"><div class="optnote">القائد والتريو والنسبة اللي فوق بيتثبتوا، والصفحة بتجرّب الباقي كله وترتبلك الأعلى. اضغط الزرار.</div></div>
+</div>
+
 <div class="card">
-  <h2><span class="n">3</span> العائلات</h2>
+  <h2><span class="n">4</span> العائلات</h2>
   <div class="fam" id="famTable"></div>
   <div class="legend">
     <span><i class="o"></i>هجومية — في البسط</span>
@@ -276,12 +312,12 @@
 </div>
 
 <div class="card" id="warnCard">
-  <h2><span class="n">4</span> تحذيرات</h2>
+  <h2><span class="n">5</span> تحذيرات</h2>
   <div id="warns"></div>
 </div>
 
 <div class="card" id="exCard">
-  <h2><span class="n">5</span> مهارات مش داخلة في الرقم</h2>
+  <h2><span class="n">6</span> مهارات مش داخلة في الرقم</h2>
   <div class="ex" id="excluded"></div>
 </div>
 
@@ -438,7 +474,7 @@ var HEROES = [
 {n:'Jeronimo', ar:'جيرونيمو', c:'inf', g:1, L:1, s:[
   {n:'Battle Manifesto', e:[{f:'E',v:25}]},
   {n:'Swordmentor', e:[{f:'B',v:25}]},
-  {n:'Expert Swordsmanship', e:[{f:'A',v:30}]}]},
+  {n:'Expert Swordsmanship', x:'periodic'}]},
 {n:'Mia', ar:'ميا', c:'lan', g:3, L:1, s:[
   {n:'Bad Luck Streak', e:[{f:'G',v:25}]},
   {n:'Lucky Charm', e:[{f:'A',v:25}]},
@@ -746,6 +782,18 @@ function renderWarnings(calc){
   var out = [];
   var sh = shares();
 
+  // 0ب. تريو القائد لازم يكون مشاة + رماحين + رماة
+  var clsCount={inf:[],lan:[],mark:[]};
+  state.leaders.forEach(function(n){
+    var h=byName(n); if(!h||!h.c) return;
+    if(clsCount[h.c]) clsCount[h.c].push(h.n);
+  });
+  Object.keys(clsCount).forEach(function(c){
+    if(clsCount[c].length>1){
+      out.push({bad:true, t:'تريو القائد لازم يكون <b>مشاة + رماحين + رماة</b> — عندك '+clsCount[c].length+' في خانة '+CLS[c]+' ('+clsCount[c].join(' + ')+'). المسير مش بيمشي غير بواحد من كل نوع.'});
+    }
+  });
+
   // 0. نفس العائلة بين القادة
   var leadFams = {};
   calc.fam && Object.keys(calc.fam).forEach(function(f){
@@ -832,6 +880,8 @@ function renderModeNote(){
 }
 
 function render(){
+  var stale = !!optRows;
+  optRows = null;              /* أي تغيير في الإعدادات بيلغي الترتيب القديم */
   var calc = build();
   renderMeta(calc);
   renderResult(calc);
@@ -839,7 +889,201 @@ function render(){
   renderWarnings(calc);
   renderExcluded(calc);
   renderModeNote();
+  renderOpt(stale);
 }
+
+
+/* ============================================================
+   البحث عن أفضل تشكيلة
+   ============================================================ */
+var FAMIDX={A:0,B:1,E:2,F:3,G:4,C:5,D:6,H:7,I:8};
+var OFFI=[0,1,2,3,4], DEFI=[5,6,7,8];
+
+function leaderBase(){
+  var sh=shares(), b=new Float64Array(9);
+  state.leaders.forEach(function(name){
+    var h=byName(name); if(!h) return;
+    h.s.forEach(function(sk){
+      if(sk.x) return;
+      sk.e.forEach(function(ef){ if(optNoLock && ef.l) return; b[FAMIDX[ef.f]] += ef.v/100*lockFactor(ef.l,sh) });
+    });
+  });
+  return b;
+}
+function joinerBase(){
+  var sh=shares(), b=new Float64Array(9);
+  state.joiners.forEach(function(p){
+    var h=byName(p.n); if(!h) return;
+    var sk=h.s[0]; if(!sk||sk.x) return;
+    var sc=(p.lv||5)/5;
+    sk.e.forEach(function(ef){ if(optNoLock && ef.l) return; b[FAMIDX[ef.f]] += ef.v/100*sc*lockFactor(ef.l,sh) });
+  });
+  return b;
+}
+function scoreOf(acc, idxs){
+  var p=1;
+  for(var i=0;i<idxs.length;i++) p*=1+acc[idxs[i]];
+  return p;
+}
+var OPTKEEP=80;
+function pushBest(best, s, picks){
+  if(best.length>=OPTKEEP && s<=best[best.length-1].s) return;
+  best.push({s:s, picks:picks});
+  best.sort(function(a,b){return b.s-a.s});
+  if(best.length>OPTKEEP) best.pop();
+}
+
+/* أفضل ٤ منضمين — القائد والتريو والنسبة ثابتين.
+   بيسمح بتكرار نفس البطل (زي أربع جيسي) لأن اللعبة بتسمح بكده. */
+function searchJoiners(){
+  var sh=shares(), base=leaderBase();
+  var pool=[];
+  JOINERS.forEach(function(h){
+    var sk=h.s[0]; if(!sk||sk.x) return;
+    if(optNoLock && sk.e.some(function(ef){return !!ef.l})) return;
+    pool.push({n:h.n, f:sk.e.map(function(ef){return ef.f}),
+      l:sk.e.some(function(ef){return !!ef.l}),
+      e:sk.e.map(function(ef){return {i:FAMIDX[ef.f], a:ef.v/100*lockFactor(ef.l,sh)}})});
+  });
+  var idx = state.mode==='atk'?OFFI:DEFI;
+  var N=pool.length, best=[], acc=new Float64Array(9);
+  var combo=[0,0,0,0];
+  for(var a=0;a<N;a++){ combo[0]=a;
+    for(var b=a;b<N;b++){ combo[1]=b;
+      for(var c=b;c<N;c++){ combo[2]=c;
+        for(var d=c;d<N;d++){ combo[3]=d;
+          for(var k=0;k<9;k++) acc[k]=base[k];
+          for(var q=0;q<4;q++){
+            var e=pool[combo[q]].e;
+            for(var j=0;j<e.length;j++) acc[e[j].i]+=e[j].a;
+          }
+          var sc=scoreOf(acc, idx);
+          if(best.length<OPTKEEP || sc>best[best.length-1].s){
+            pushBest(best, sc, [{n:pool[a].n,f:pool[a].f.join('+'),l:pool[a].l},{n:pool[b].n,f:pool[b].f.join('+'),l:pool[b].l},
+                                {n:pool[c].n,f:pool[c].f.join('+'),l:pool[c].l},{n:pool[d].n,f:pool[d].f.join('+'),l:pool[d].l}]);
+          }
+        }
+      }
+    }
+  }
+  return {best:best, pool:pool.length};
+}
+
+/* أفضل تريو قائد — المنضمين والنسبة ثابتين. القادة من غير تكرار. */
+function searchLeaders(){
+  var sh=shares(), jb=joinerBase();
+  var pool=LEADERS.map(function(h){
+    var arr=new Float64Array(9), fams=[], lk=false;
+    h.s.forEach(function(sk){
+      if(sk.x) return;
+      sk.e.forEach(function(ef){ if(optNoLock && ef.l) return; arr[FAMIDX[ef.f]] += ef.v/100*lockFactor(ef.l,sh); if(fams.indexOf(ef.f)<0) fams.push(ef.f); if(ef.l) lk=true });
+    });
+    return {n:h.n, arr:arr, f:fams, l:lk, c:h.c};
+  });
+  var idx = state.mode==='atk'?OFFI:DEFI;
+  /* المسير لازم يكون مشاة + رماحين + رماة — واحد من كل نوع بالظبط */
+  var byC={inf:[],lan:[],mark:[]};
+  pool.forEach(function(p){ if(byC[p.c]) byC[p.c].push(p) });
+  var best=[], acc=new Float64Array(9);
+  byC.inf.forEach(function(pi){
+    byC.lan.forEach(function(pl){
+      byC.mark.forEach(function(pm){
+        for(var k=0;k<9;k++) acc[k]=jb[k]+pi.arr[k]+pl.arr[k]+pm.arr[k];
+        var sc=scoreOf(acc, idx);
+        if(best.length<OPTKEEP || sc>best[best.length-1].s){
+          pushBest(best, sc, [{n:pi.n,f:pi.f.join('·'),l:pi.l},{n:pl.n,f:pl.f.join('·'),l:pl.l},
+                              {n:pm.n,f:pm.f.join('·'),l:pm.l}]);
+        }
+      });
+    });
+  });
+  return {best:best, pool:byC.inf.length*byC.lan.length*byC.mark.length};
+}
+
+var optKind=null, optRows=null, optNoLock=false;
+
+function renderOpt(stale){
+  var out=document.getElementById('optOut');
+  document.getElementById('optJ').setAttribute('aria-pressed', optKind==='joiners'?'true':'false');
+  document.getElementById('optL').setAttribute('aria-pressed', optKind==='leaders'?'true':'false');
+  document.getElementById('optNL').setAttribute('aria-pressed', optNoLock?'true':'false');
+  if(!optRows || !optRows.length){
+    if(optKind){
+      out.innerHTML='<div class="optnote">'+(stale
+        ? 'الإعدادات اتغيرت — الترتيب القديم اتشال. اضغط الزرار تاني.'
+        : 'مفيش نتايج — اختار قائد أو منضمين الأول.')+'</div>';
+    }
+    return;
+  }
+  var unit = state.mode==='atk' ? 'مضاعف الضرر' : 'مضاعف المتانة';
+  var head = optKind==='joiners'
+    ? 'أعلى 5 تشكيلات منضمين · الترتيب بـ'+unit+' · القائد والتريو ونسبة الجنود زي ما هما فوق · كل المنضمين Lv5 · التكرار مسموح'
+    : 'أعلى 5 تريوهات قائد · الترتيب بـ'+unit+' · المنضمين ونسبة الجنود زي ما هما فوق · مهارات القادة Lv5';
+  var rows = optRows.map(function(r,i){
+    var names = r.picks.map(function(p){
+      return p.n+' <i'+(p.l?' class="lk" title="مهارة مقفولة على نوع جيش — محسوبة بنسبته"':'')+'>'+p.f+'</i>';
+    }).join(' · ');
+    return '<div class="optrow'+(i===0?' top':'')+'" data-i="'+i+'">'+
+      '<div class="rank">'+(i+1)+'</div>'+
+      '<div><div class="optv">×'+fmt(r.s,2)+'</div><div class="optnames">'+names+'</div></div></div>';
+  }).join('');
+  out.innerHTML = '<div class="opthead">'+head+'</div>'+rows+
+    '<div class="optnote">اضغط أي صف يتحمّل في الصفحة. البحث بيسمح بنفس البطل أكتر من مرة (زي ٤ جيسي) لأن ده مسموح في اللعبة، والتشكيلات المتشابهة (اللي بتشارك ٣ أبطال) اتشالت عشان تشوف اختيارات مختلفة. لو رقمين طلعوا زي بعض، معناها الخانة دي أي بطل فيها بيدّي نفس النتيجة — دور على اللي مهارته Lv5 عندك.<br>الأصفر = مهارة مقفولة على نوع جيش، محسوبة بنسبته الكاملة من جيشك. دي أرقام على الورق: قيمتها الحقيقية أقل لو النوع ده مش شايل ضرر (زي فلينت مع المشاة). جرّب زرار «بدون المقفولة» تشوف الترتيب من غيرها.<br>الترتيب على اللي الصفحة بتحسبه بس — المهارات المستبعدة (دورية، ضربة إضافية، كريت، تفادي، إحصاءة دفاع) مش داخلة في أي رقم.<br>ومش بيحسب إحصاءات البطل ولا الـ Exclusive Gear ولا الضرر اللي بتعمله — فتريو قوي في اللعبة ممكن يطلع هنا متأخر. الرقم بيقيس عائلات المهارات بس.</div>';
+  out.querySelectorAll('.optrow').forEach(function(el){
+    el.addEventListener('click',function(){ loadRow(+el.dataset.i) });
+  });
+}
+
+function loadRow(i){
+  var r=optRows[i]; if(!r) return;
+  if(optKind==='joiners'){
+    state.joiners = r.picks.map(function(p){return {n:p.n, lv:5}});
+    renderJoiners();
+  }else{
+    state.leaders = r.picks.map(function(p){return p.n});
+    renderLeaders();
+  }
+  render(); save();
+  var out=document.getElementById('optOut');
+  out.innerHTML = '<div class="ok">✓ اتحمّلت فوق — الأرقام اتحدّثت. اضغط الزرار تاني لو عايز ترتيب جديد على الأساس الجديد.</div>';
+  optRows=null;
+}
+
+function runOpt(kind){
+  optKind=kind;
+  var res = kind==='joiners'?searchJoiners():searchLeaders();
+  /* بنشيل التشكيلات اللي بتشبه اللي قبلها: منضم = لو شاركوا ٣ من ٤، قائد = لو نفس الرقم */
+  var seen={}, uniq=[];
+  function sharedCount(a,b){
+    var m={}, n=0;
+    a.forEach(function(x){ m[x]=(m[x]||0)+1 });
+    b.forEach(function(x){ if(m[x]>0){ m[x]--; n++ } });
+    return n;
+  }
+  res.best.forEach(function(r){
+    var names = r.picks.map(function(p){return p.n});
+    if(kind==='joiners'){
+      for(var i=0;i<uniq.length;i++){
+        if(sharedCount(names, uniq[i].picks.map(function(p){return p.n}))>=3) return;
+      }
+    }else{
+      var k=fmt(r.s,2);
+      if(seen[k]) return;
+      seen[k]=1;
+    }
+    uniq.push(r);
+  });
+  optRows = uniq.slice(0,5);
+  renderOpt();
+  var el=document.getElementById('optCard');
+  if(el) el.scrollIntoView({block:'start',behavior:'smooth'});
+}
+document.getElementById('optJ').addEventListener('click',function(){ runOpt('joiners') });
+document.getElementById('optL').addEventListener('click',function(){ runOpt('leaders') });
+document.getElementById('optNL').addEventListener('click',function(){
+  optNoLock=!optNoLock;
+  if(optKind) runOpt(optKind); else renderOpt();
+});
 
 /* ============================================================
    الأحداث
