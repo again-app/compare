@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Damage Works in Whiteout Survival</title>
+<style>
+  :root{
+    --ink:#17181a;
+    --muted:#6a6d73;
+    --line:#e2e0da;
+    --bg:#fbfaf7;
+    --card:#ffffff;
+    --accent:#0f5c4e;
+    --off:#a8401c;
+    --offbg:#fbeee7;
+    --def:#1f5a86;
+    --defbg:#eaf1f7;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:17px;
+    line-height:1.66;
+    letter-spacing:.002em;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px 72px}
+  header{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+  .kicker{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;margin:0 0 14px
+  }
+  h1{
+    font-size:31px;line-height:1.18;letter-spacing:-.018em;
+    margin:0 0 14px;font-weight:800
+  }
+  .standfirst{font-size:18px;line-height:1.55;color:#3c3f45;margin:0 0 18px}
+  .byline{font-size:13.5px;color:var(--muted);margin:0}
+  h2{
+    font-size:22px;line-height:1.3;letter-spacing:-.012em;
+    margin:52px 0 4px;font-weight:750
+  }
+  h2 .num{
+    display:inline-block;min-width:1.6em;color:var(--accent);
+    font-variant-numeric:tabular-nums
+  }
+  h3{font-size:17.5px;margin:30px 0 6px;font-weight:700}
+  p{margin:0 0 15px}
+  a{color:var(--accent)}
+  strong{font-weight:680}
+  ul,ol{margin:0 0 16px;padding-left:22px}
+  li{margin:0 0 9px}
+  .lede{color:#3c3f45}
+  /* table of contents */
+  nav.toc{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;margin:30px 0 0
+  }
+  nav.toc p{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  nav.toc ol{margin:0;padding-left:20px;font-size:15.5px}
+  nav.toc li{margin:0 0 6px}
+  nav.toc a{text-decoration:none}
+  nav.toc a:hover{text-decoration:underline}
+  /* tables */
+  .tablewrap{margin:18px 0 22px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{
+    font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;background:#f6f5f1
+  }
+  tbody tr:last-child td{border-bottom:none}
+  td.l{font-family:var(--mono);font-weight:700;font-size:13px;width:34px}
+  .chip{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;padding:2px 7px;border-radius:5px;white-space:nowrap
+  }
+  .chip.off{background:var(--offbg);color:var(--off)}
+  .chip.def{background:var(--defbg);color:var(--def)}
+  /* callout */
+  .note{
+    border-left:3px solid var(--accent);background:#f2f7f5;
+    padding:14px 16px;margin:20px 0 22px;border-radius:0 8px 8px 0;font-size:16px
+  }
+  .note p:last-child{margin:0}
+  .note .lbl{
+    display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;margin-bottom:5px
+  }
+  /* math */
+  .math{
+    font-family:var(--mono);font-size:14.5px;line-height:1.75;
+    background:#f6f5f1;border:1px solid var(--line);border-radius:10px;
+    padding:15px 16px;margin:16px 0 20px;white-space:normal;overflow-wrap:anywhere
+  }
+  .math b{font-weight:700}
+  .result{
+    font-family:var(--mono);font-size:16px;font-weight:700;
+    background:#0f5c4e;color:#fff;border-radius:10px;padding:13px 16px;
+    margin:0 0 22px;white-space:normal;overflow-wrap:anywhere
+  }
+  /* bracket cards */
+  .brackets{margin:16px 0 8px}
+  .bracket{
+    display:flex;gap:12px;align-items:baseline;
+    padding:11px 0;border-bottom:1px solid var(--line);font-size:15.5px
+  }
+  .bracket:last-child{border-bottom:none}
+  .bracket .k{
+    font-family:var(--mono);font-weight:700;font-size:13px;
+    color:#fff;background:var(--off);border-radius:5px;
+    padding:2px 6px;flex:0 0 auto
+  }
+  .bracket .k.d{background:var(--def)}
+  .bracket .v{flex:1 1 auto}
+  .bracket .n{
+    font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;
+    flex:0 0 auto
+  }
+  .bracket .v small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+  /* checklist */
+  ol.check{counter-reset:c;list-style:none;padding-left:0}
+  ol.check li{
+    counter-increment:c;position:relative;padding-left:38px;margin-bottom:12px
+  }
+  ol.check li::before{
+    content:counter(c);position:absolute;left:0;top:1px;
+    width:25px;height:25px;border-radius:50%;background:var(--accent);color:#fff;
+    font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center
+  }
+  /* sources */
+  .sources{font-size:14.5px;color:#3c3f45}
+  .sources li{margin-bottom:11px;word-break:break-word}
+  .sources .u{font-family:var(--mono);font-size:12.5px;color:var(--muted);display:block;margin-top:2px;text-decoration:none;overflow-wrap:anywhere}
+  .sources a.u:hover{color:var(--accent);text-decoration:underline}
+  footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  @media (max-width:430px){
+    body{font-size:16.5px}
+    h1{font-size:27px}
+    h2{font-size:20px}
+    .wrap{padding:0 17px 60px}
+    th,td{padding:9px 10px}
+    table{font-size:14px}
+    .math{font-size:13px}
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ink:#e8e6e1;--muted:#9b9d9f;--line:#33352f;--bg:#16171a;--card:#1d1f22;
+      --accent:#63c3ad;--offbg:#3a231b;--off:#f0a184;--defbg:#1b2c3a;--def:#8dc0e4;
+    }
+    body{background:var(--bg);color:var(--ink)}
+    .standfirst,.lede{color:#c3c5c8}
+    thead th{background:#232529}
+    .math{background:#1a1c1f}
+    .note{background:#1b2622}
+    .result{background:#14574a}
+    .sources{color:#c3c5c8}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="kicker">Whiteout Survival &middot; Rally and Garrison</p>
+  <h1>How damage actually works</h1>
+  <p class="standfirst">Nine skill families, one formula, and why four different heroes beat four of the same one. Everything here is checkable arithmetic, and every number comes from a source you can open.</p>
+  <p class="byline">Written for NEX, state 1997 &middot; December 2026</p>
+</header>
+
+<nav class="toc">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#layers">What actually decides a fight</a></li>
+    <li><a href="#families">The nine families</a></li>
+    <li><a href="#multiply">Addition versus multiplication</a></li>
+    <li><a href="#skills">Thirteen skills in a rally</a></li>
+    <li><a href="#worked">Two worked examples</a></li>
+    <li><a href="#traps">The traps</a></li>
+    <li><a href="#sides">Attacking versus holding</a></li>
+    <li><a href="#checklist">A checklist you can use</a></li>
+    <li><a href="#sources">What I simplified, and the sources</a></li>
+  </ol>
+</nav>
+
+<h2 id="layers"><span class="num">1</span>What actually decides a fight</h2>
+
+<p class="lede">Damage in this game passes through four layers, in this order.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Layer</th><th>What it is</th><th>How it combines</th></tr></thead>
+  <tbody>
+    <tr><td class="l">1</td><td>Stats: research, gear, charms, hero stars, alliance tech, pets</td><td>Added into one number per stat</td></tr>
+    <tr><td class="l">2</td><td>Skills: the expedition skills of the heroes in the march</td><td>Multiplied, one bracket per family</td></tr>
+    <tr><td class="l">3</td><td>Damage type: normal attacks versus skill damage</td><td>A buff only lifts the type it names</td></tr>
+    <tr><td class="l">4</td><td>Troop ratio: who stands in front, who hits whom</td><td>Routing, not a multiplier</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Almost every argument about "who hits harder" is really an argument about layer 2. So it helps to write the fight as one line:</p>
+
+<div class="math">Kills &asymp; &radic;(your troops) &times; (Attack% &times; Lethality%) &divide; (enemy Defense% &times; enemy Health%) &times; <b>SkillMod</b></div>
+
+<p>The front half is layer 1: the pile of stats. It gets big fast, but it is only half of the picture. The back half, SkillMod, is where heroes live, and it multiplies the whole front half.</p>
+
+<div class="note">
+  <span class="lbl">The part people miss</span>
+  <p>Only the rally leader's stats count. A joiner's research, gear, charms, pets and buff items add nothing at all to the rally. One guide puts it plainly: in a full 15-player rally where the leader has 860% lethality and the joiners range from 520% to 1,400%, the army fights at 860% for every troop. If the 1,400% player led instead, the same rally would deal roughly 56% more damage.</p>
+</div>
+
+<p>That is why a joiner is not useless. They are not bringing stats. They are bringing troops, one skill, and their T12 troop skills. The skill is the part you can control, and it turns out to be worth more than the stats anyway.</p>
+
+<p>Here is the reason. A skill that reads "Attack +25%" does not add 25 to your 2,000% attack profile. It sits in its own bracket and multiplies everything else. As a stat, 25% is a rounding error on a 2,000% number. As a skill, it is a quarter of your damage. Same words, wildly different weight.</p>
+
+<h2 id="families"><span class="num">2</span>The nine families</h2>
+
+<p>Every expedition skill in the game drops into one of nine families. The letters are just labels from the community's slot table, grouped offence first, which is why they run A, B, E, F, G, C, D, H, I and not alphabetically. Do not read anything into the gaps.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Family</th><th>In plain words</th><th>Side</th></tr></thead>
+  <tbody>
+    <tr><td class="l">A</td><td><strong>Damage dealt up.</strong> When your troops hit, the hit lands harder.</td><td><span class="chip off">Offence</span></td></tr>
+    <tr><td class="l">B</td><td><strong>Attack up.</strong> Your attack stat goes up in the fight.</td><td><span class="chip off">Offence</span></td></tr>
+    <tr><td class="l">E</td><td><strong>Lethality up.</strong> How many of the enemy actually die when you hit them.</td><td><span class="chip off">Offence</span></td></tr>
+    <tr><td class="l">F</td><td><strong>Enemy defence down.</strong> Their defence stat drops, so every hit of yours counts more.</td><td><span class="chip off">Offence</span></td></tr>
+    <tr><td class="l">G</td><td><strong>Enemy takes more damage.</strong> A mark on them that makes everything hurt more.</td><td><span class="chip off">Offence</span></td></tr>
+    <tr><td class="l">C</td><td><strong>Health up.</strong> A bigger health pool for your troops.</td><td><span class="chip def">Defence</span></td></tr>
+    <tr><td class="l">D</td><td><strong>Damage taken down.</strong> A flat cut on what arrives at your troops.</td><td><span class="chip def">Defence</span></td></tr>
+    <tr><td class="l">H</td><td><strong>Enemy attack down.</strong> Their attack stat drops, so their hits are smaller.</td><td><span class="chip def">Defence</span></td></tr>
+    <tr><td class="l">I</td><td><strong>Enemy lethality down.</strong> Fewer of your troops die when they hit you.</td><td><span class="chip def">Defence</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Written out as brackets, the whole thing looks like this:</p>
+
+<div class="math">SkillMod = (1+A) &times; (1+B) &times; (1+E) &times; (1+F) &times; (1+G) &divide; [ (1+C) &times; (1+D) &times; (1+H) &times; (1+I) ]</div>
+
+<p>Five families sit above the line. Four sit below it.</p>
+
+<p>That split matters because the two groups answer different questions. The offensive five make your number bigger. The defensive four make the number arriving at you smaller. Both change the same ratio, but they serve opposite goals, and which one you want depends entirely on whether you have to kill something before a timer runs out. Section 7 comes back to this.</p>
+
+<p>One official note backs the split up. Century Games' own combat FAQ asks whether "reduces Troop Damage taken by X" and "reduces the damage dealt by all enemy Troops by X" are the same thing, and answers that they are not, because different subjects are involved and the reduction is calculated in different ways. That is exactly why damage taken down (D) and enemy attack down (H) are two separate brackets rather than one.</p>
+
+<h2 id="multiply"><span class="num">3</span>Addition versus multiplication</h2>
+
+<p>This is the single idea the rest of the article exists to explain.</p>
+
+<p>Skills in the same family add together inside one bracket. Skills in different families multiply.</p>
+
+<p>Take four skills worth 25% each. They are identical in value. The only thing that changes is where you put them.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Arrangement</th><th>The maths</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>All four in one family</td><td class="math" style="margin:0;border:0;background:none;padding:0">1 + 0.25 &times; 4</td><td><strong>&times;2.00</strong> (+100%)</td></tr>
+    <tr><td>Split two and two</td><td class="math" style="margin:0;border:0;background:none;padding:0">1.50 &times; 1.50</td><td><strong>&times;2.25</strong> (+125%)</td></tr>
+    <tr><td>Split four ways</td><td class="math" style="margin:0;border:0;background:none;padding:0">1.25 &times; 1.25 &times; 1.25 &times; 1.25</td><td><strong>&times;2.44</strong> (+144%)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Same four skills. Same total 100% written on the cards. The four-way split is 44% more damage than the pile, and 22% more than the two-and-two split.</p>
+
+<p>Now the important correction, because it is repeated wrongly all over the community. There is no penalty for duplicate heroes. The game does not punish you for bringing four Jessies. What happens is duller and more expensive: all four land in one bracket, so three of them fail to multiply anything. You are not being fined. You are leaving money on the table.</p>
+
+<div class="note">
+  <span class="lbl">Remember it this way</span>
+  <p>A bracket is a door. The first skill through it counts in full. Every further skill in the same bracket only adds to what is already inside, while a skill in a new bracket multiplies everything you have collected so far.</p>
+</div>
+
+<h2 id="skills"><span class="num">4</span>Thirteen skills in a rally</h2>
+
+<p>A rally carries thirteen skills.</p>
+
+<p>Nine of them come from the leader's three heroes. Each hero brings three expedition skills, and all nine are always on. They are not chosen, not filtered, and not optional. This is why a leader trio is really a nine-skill block that you have to read as a set.</p>
+
+<p>The other four come from joiners. Each joiner offers exactly one skill: the first expedition skill of the hero in their first slot, the one the game calls the Hero Captain. Their second and third heroes contribute nothing. Neither does their exclusive gear, even the skills that say "Rally Troops".</p>
+
+<p>Then the game does something that surprises people. Across every joiner in the rally, it sorts those offered skills by level and keeps the four highest. It does not look at what they do. It looks at the number.</p>
+
+<div class="note">
+  <span class="lbl">A real example from the game</span>
+  <p>Fourteen joiners in one rally. One of them sends Gatot in their first slot at skill level 5, which gives infantry +30% defence. Gatot's 30% outranks a Bradley at level 4, which gives every troop +20% attack. The game keeps Gatot and drops Bradley. The rally loses 20% attack for the whole army and gains defence for its infantry only. One player's hero choice changed the fight for all fifteen.</p>
+</div>
+
+<h3>Why level beats rarity</h3>
+
+<p>An expedition skill's value scales straight from level 1 to level 5. Logan's enemy attack reduction runs 4% at level 1, 12% at level 3, 20% at level 5. The number on the card at level 1 is not a preview of what you get. It is a fifth of it.</p>
+
+<p>So a half-built legendary loses to a maxed epic. Jessie is a Gen 0 epic whose shards are easy to collect, and at level 5 she hands the rally a clean 25% damage dealt. A legendary sitting at level 3 hands it 15%. The epic wins, and it wins while costing nothing.</p>
+
+<p>This is also why the same names keep showing up in joiner lists generation after generation. It is not sentiment. Those are the heroes that ordinary players can realistically max. Sergey and Bahiti at level 5 beat a partly levelled Logan, and they are cheaper to build.</p>
+
+<h3>What a joiner's stats actually do</h3>
+
+<p>Almost nothing, and it is worth being blunt about it. None of a joiner's research, chief gear, charms, pets or buff items enter the fight. A joiner who burns an attack buff item before joining has thrown it away.</p>
+
+<p>What a joiner does contribute: their troops, at their own tier and fire crystal level, which does matter; their one hero skill, if it survives the top-four cut; and their T12 troop skills, if their level is among the eight highest in the rally. That is the complete list.</p>
+
+<p>A full rally is fifteen players once the alliance has Rally Expansion I to III, which is the leader plus fourteen joiners.</p>
+
+<h2 id="worked"><span class="num">5</span>Two worked examples</h2>
+
+<p>Now the whole thing on real heroes, so every number can be followed.</p>
+
+<h3>Example one: the best four joiners</h3>
+
+<p>The setup: Eleonora, Mia and Rufus lead. Hendrik, Jessie, Seo-yoon and Gwen join, all at level 5. The troop ratio is 50 infantry, 1 lancer, 49 marksman.</p>
+
+<p>First, read the leader's nine skills and file each one.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Hero</th><th>Skill</th><th>Family</th></tr></thead>
+  <tbody>
+    <tr><td>Eleonora</td><td>Scorching Sun: all troops Health +25%</td><td><span class="chip def">C</span> 1.25</td></tr>
+    <tr><td>Eleonora</td><td>Solaris Nexus: infantry damage taken &minus;10%, marksmen damage dealt +10%</td><td><span class="chip def">D</span> and <span class="chip off">A</span></td></tr>
+    <tr><td>Eleonora</td><td>Soaring Flame: every 5 infantry attacks, +25% damage dealt and &minus;25% damage taken for 2 turns</td><td>conditional, left out</td></tr>
+    <tr><td>Mia</td><td>Bad Luck Streak: 50% chance, target takes +50% damage</td><td><span class="chip off">G</span> 25% expected</td></tr>
+    <tr><td>Mia</td><td>Lucky Charm: 50% chance, troops deal +50% damage</td><td><span class="chip off">A</span> 25% expected</td></tr>
+    <tr><td>Mia</td><td>Ritual Deciphering: 40% chance, troops take &minus;50% damage</td><td><span class="chip def">D</span> 20% expected</td></tr>
+    <tr><td>Rufus</td><td>Inferno Regiment: all troops Attack +25%</td><td><span class="chip off">B</span> 1.25</td></tr>
+    <tr><td>Rufus</td><td>Armor Crush: infantry deal +60% per attack, target takes +25% for 1 turn</td><td>per attack, left out</td></tr>
+    <tr><td>Rufus</td><td>Wrathful Quake: 20% chance, enemy lethality &minus;50% for 2 turns</td><td><span class="chip def">I</span> 10% expected</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Then add the four joiners and build each bracket.</p>
+
+<div class="brackets">
+  <div class="bracket">
+    <span class="k">A</span>
+    <span class="v">Mia's Lucky Charm 25%, plus Eleonora's marksman half
+      <small>Eleonora's +10% only touches marksmen, and marksmen are 49% of this army, so it contributes 10% &times; 49% = 4.9%</small></span>
+    <span class="n">1.299</span>
+  </div>
+  <div class="bracket">
+    <span class="k">B</span>
+    <span class="v">Rufus 25%, plus Seo-yoon 25%
+      <small>same family, so they add inside one bracket</small></span>
+    <span class="n">1.50</span>
+  </div>
+  <div class="bracket">
+    <span class="k">E</span>
+    <span class="v">Jessie 25%</span>
+    <span class="n">1.25</span>
+  </div>
+  <div class="bracket">
+    <span class="k">F</span>
+    <span class="v">Hendrik 25%</span>
+    <span class="n">1.25</span>
+  </div>
+  <div class="bracket">
+    <span class="k">G</span>
+    <span class="v">Mia 25%, plus Gwen 25%
+      <small>same family again, so they add</small></span>
+    <span class="n">1.50</span>
+  </div>
+</div>
+
+<p>Multiply the five brackets, one at a time:</p>
+
+<div class="math">1.299 &times; 1.50 = 1.9485<br>
+1.9485 &times; 1.25 = 2.4356<br>
+2.4356 &times; 1.25 = 3.0445<br>
+3.0445 &times; 1.50 = <b>4.5668</b></div>
+
+<div class="result">SkillMod = &times;4.57, which is +357% damage</div>
+
+<p>Five families filled, five brackets multiplied. That is where the 4.57 comes from, and you can reproduce every step of it.</p>
+
+<p>For completeness, the same lineup on the defensive side: Eleonora's health bracket is 1.25, Mia's damage reduction plus Eleonora's infantry half gives 1.25, Rufus's enemy lethality cut gives 1.10, and nothing fills enemy attack. Those multiply to 1.72, so the army takes about 42% less damage. The full formula, offence divided by defence, reads 4.57 &divide; 1.72 = 2.66.</p>
+
+<h3>Example two: the same rally with four Jessies</h3>
+
+<p>Same leaders. Same ratio. The four joiners are now Jessie, Jessie, Jessie and Jessie, all at level 5.</p>
+
+<p>Four skills at 25% in one family do not multiply. They add: 1 + 0.25 &times; 4 = 2.00. And because those four slots are now spent, the brackets they used to fill go back to what the leaders left behind.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Family</th><th>Best four</th><th>Four Jessies</th></tr></thead>
+  <tbody>
+    <tr><td><span class="chip off">A</span> damage dealt</td><td>1.299</td><td>1.299</td></tr>
+    <tr><td><span class="chip off">B</span> attack</td><td>1.50</td><td>1.25</td></tr>
+    <tr><td><span class="chip off">E</span> lethality</td><td>1.25</td><td>2.00</td></tr>
+    <tr><td><span class="chip off">F</span> enemy defence down</td><td>1.25</td><td>1.00</td></tr>
+    <tr><td><span class="chip off">G</span> enemy takes more</td><td>1.50</td><td>1.25</td></tr>
+    <tr><td><strong>Product</strong></td><td><strong>4.57</strong></td><td><strong>4.06</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="math">1.299 &times; 1.25 &times; 2.00 &times; 1.00 &times; 1.25 = <b>4.059</b></div>
+
+<p>So the four-Jessie rally does 4.06 against 4.57. That is about 11% less damage for the same four heroes' worth of skills.</p>
+
+<p>Look at why. The stack bought one bracket up from 1.25 to 2.00, which is a gain of 1.6. But it emptied three other brackets on the way: attack fell from 1.50 to 1.25, enemy defence shred vanished entirely, and the damage-taken mark fell from 1.50 to 1.25. Three separate multiplications were traded for one bigger addition.</p>
+
+<p>Note also that the hero name is not what matters, the bracket is. Two Jessies plus Hendrik plus Seo-yoon also reaches 4.57, because that combination lands on the same set of family values. Four different heroes is not a magic rule. Four different brackets is.</p>
+
+<h2 id="traps"><span class="num">6</span>The traps</h2>
+
+<p>These are the ones that quietly cost damage while looking like upgrades.</p>
+
+<h3>Same family stacks add, not multiply</h3>
+
+<p>Two Jessies give a lethality bracket of 1.50, not 1.56. Two 25% skills in one family are worth 50% added. That is still a real gain, and two of the same hero is fine when the alternative is leaving a bracket empty. The loss only appears when repetition pushes you past four families. Repeat one family at three and four, and the cost becomes visible.</p>
+
+<h3>Filling a family the leader already filled</h3>
+
+<p>Read the leader trio before you pick joiners. Eleonora already fills health, so a Patrick joiner adds 25% to a bracket that is already at 1.25 instead of opening a new one. Jeronimo fills lethality, so a Jessie joiner only adds there. The general rule is boring and effective: cross out every family the leaders already occupy, then fill what is left.</p>
+
+<h3>Skills that need something to attach to</h3>
+
+<p>Some skills boost a slice of your damage rather than all of it. Reina only lifts normal attacks. Wu Ming only cuts skill damage. Renee does neither, and is strong for exactly that reason.</p>
+
+<p>That means the value of these skills depends on the enemy. Against a lineup loaded with skill damage, Wu Ming's cut is worth paying for. Against a lineup with almost none, Wu Ming is just "25% less damage for infantry", and Patrick's 25% health for every troop is the better buy. You can check which you are facing: open the battle report, go to Battle Details, and a skill with kills attached is skill damage.</p>
+
+<h3>Chance-based skills</h3>
+
+<p>Price them at what they average, which is chance times value. Mia's 50% chance at 50% is 25%. Alonso's 40% chance at 50% is 20%. Greg's 20% chance at 40% is 8%, which is why he is a poor joiner despite reading like a 40% skill. A guaranteed 25% beats a 20% proc in the same slot, and the 8% ones are not worth a slot at all.</p>
+
+<h3>Class-locked skills in a mixed march</h3>
+
+<p>A skill that names one troop type only covers that share of your army. Gatot's infantry defence +30% is 30% for half the army at a 50/1/49 ratio, which is why it belongs on an infantry-heavy defence and not in a marksman-heavy attack. Norah's 15% covers infantry and marksmen, which at 48/4/48 is 96% of the army, so the restriction costs almost nothing. Flint's infantry damage +100% reads enormous, but infantry carry the lowest attack stat of the three classes, so it lands smaller than it looks.</p>
+
+<p>The fix is simple: before you rate a class-locked skill, check the ratio it will fight at.</p>
+
+<h3>Skills left out of the number</h3>
+
+<p>Anything that fires every few turns, or needs a condition, gets left out of these totals, because nobody publishes how much of a fight it stays active. Eleonora's Soaring Flame and Rufus's Armor Crush are both excluded for that reason in example one. They are not worthless. They are simply unquantified, and pretending otherwise would make the arithmetic unfollowable.</p>
+
+<h2 id="sides"><span class="num">7</span>Attacking versus holding</h2>
+
+<p>Same nine families. Same formula. The difference is what winning means.</p>
+
+<p>When you attack, you have to break the target inside the timer. Only the five offensive families help you finish. The defensive four reduce what you lose on the way, which is real value, but they will not turn a failed break into a successful one.</p>
+
+<p>When you hold, you win by still being there. Now the four defensive families are the point. Every turn you survive is another round your garrison gets to shoot, so your total damage output rises even though your damage per hit never changed. The official FAQ draws the same line from the other direction: reducing the damage you take and reducing the damage the enemy deals are calculated differently, so they are separate levers, not one.</p>
+
+<div class="note">
+  <span class="lbl">The practical version</span>
+  <p>Attacking, fill the offensive five and treat the defensive four as a bonus. Holding, the defensive four are worth as much as the offensive five, because survival is the win condition and survival converts into extra rounds of fire.</p>
+</div>
+
+<p>Two things about the defending side are worth knowing even if you never lead a garrison.</p>
+
+<p>The first is whose stats a garrison uses. It is not necessarily yours, or the best fighter's. The game picks the defender with the highest total of Battle Tech, Hero, Hero Gear, Chief Gear, Chief Charm and Pet power, and then uses that one player's full stats. Power is not the same as stats: hero gear can multiply power by about five while multiplying the actual stats by less than two, and Hero Power counts exploration skills that never fire in a garrison. So the game can hand the stats to a weaker fighter. Everyone else in the garrison adds troops and T12 skills, and the defence screen has the same four joiner skill slots as a rally.</p>
+
+<p>The second is that the same troop ratio can be wrong on attack and right on defence, because the win conditions differ. The ratio that gets flagged as a losing attacking formation is often the standard defending one. That is layer 4, and it is a separate topic from the skill layer this article is about.</p>
+
+<h2 id="checklist"><span class="num">8</span>A checklist you can use</h2>
+
+<ol class="check">
+  <li><strong>Read the leader trio first.</strong> Write down all nine skills and which family each one lands in. That list is the map.</li>
+  <li><strong>Cross out the families the leaders already filled.</strong> Anything a joiner adds there is addition, not multiplication.</li>
+  <li><strong>Fill four different empty families with four different heroes.</strong> If you cannot manage four, two pairs is the fallback, and four of one is the worst case.</li>
+  <li><strong>Check the level of each joiner's first skill.</strong> A level 5 skill takes the slot from a better level 4 one, so a weak maxed skill can cost the whole rally.</li>
+  <li><strong>Prefer a guaranteed 25% over a 20% proc</strong>, and skip the 8% ones entirely.</li>
+  <li><strong>Check class-locked skills against your ratio.</strong> A buff for 50% of the army is worth half its card.</li>
+  <li><strong>Check the enemy's damage type</strong> before you pick a normal-attack or skill-damage skill. The battle report tells you.</li>
+  <li><strong>Decide whether you are attacking or holding</strong>, and fill the matching side first.</li>
+  <li><strong>Agree on joiner heroes with the alliance.</strong> Only four skills survive the cut, so uncoordinated joiners waste slots on each other.</li>
+</ol>
+
+<h2 id="sources"><span class="num">9</span>What I simplified, and the sources</h2>
+
+<p>Five simplifications, so you can see where the numbers are firm and where they are estimates.</p>
+
+<ul>
+  <li>Skill values are the level 5 expedition values.</li>
+  <li>Chance skills are priced at their expected value, chance times effect.</li>
+  <li>Periodic and conditional skills are left out, and named where they were excluded.</li>
+  <li>Class-locked skills are weighted by the share of the army they cover.</li>
+  <li>Always-on buffs are counted at face value.</li>
+</ul>
+
+<p>Two classifications are contested in the sources. The Jessie and Jasser family is worded "damage dealt" but a tested classification table files it under lethality, and this article follows the tested version. Norah's combined arms is 15% in one source and 10% in another; 15% is used here. Neither changes the method, only one bracket.</p>
+
+<p>The formula itself is a community model, not the game's code. The direction of it is confirmed by the official FAQ, which says stats stack but not by simple addition, and that differently worded reductions are calculated differently. Treat the exact coefficients as a good working model rather than gospel, and treat the structure, which families multiply and which add, as solid.</p>
+
+<h3>Sources</h3>
+<ul class="sources">
+  <li>Rally comps, joiner skills and the damage formula, including the nine-slot model, the joiner table and the stack-versus-split arithmetic
+    <a class="u" href="https://blog.astris.kr/en/posts/adb04f46-d525-46a6-810c-940b72f26c77" target="_blank" rel="noopener">https://blog.astris.kr/en/posts/adb04f46-d525-46a6-810c-940b72f26c77</a></li>
+  <li>Rally and garrison: leader stats, the top-four joiner rule, garrison stats, T12 skills, and every hero's first skill at level 5
+    <a class="u" href="https://wosunraveled.com/en/battles/rally-and-garrison" target="_blank" rel="noopener">https://wosunraveled.com/en/battles/rally-and-garrison</a></li>
+  <li>Century Games, Combat FAQ (official), including whether rally skills stack
+    <a class="u" href="https://centurygames.helpshift.com/hc/en/64-whiteout-survival/section/1456-combat-faq/" target="_blank" rel="noopener">https://centurygames.helpshift.com/hc/en/64-whiteout-survival/section/1456-combat-faq/</a></li>
+  <li>Century Games, "About skill descriptions" (official): differently worded reductions are calculated differently, and stats stack but not by simple addition
+    <a class="u" href="https://centurygames.helpshift.com/hc/en/64-whiteout-survival/faq/8052-about-skill-descriptions/" target="_blank" rel="noopener">https://centurygames.helpshift.com/hc/en/64-whiteout-survival/faq/8052-about-skill-descriptions/</a></li>
+  <li>WSCO wiki hero pages, used for class, generation and the exact expedition skill text of Eleonora, Mia, Rufus, Hendrik, Gwen and Jessie. Seo-yoon's first skill comes from the wosunraveled hero list above.
+    <a class="u" href="https://www.whiteoutsurvival-community.com/tools/wiki/heroes/eleonora.html" target="_blank" rel="noopener">https://www.whiteoutsurvival-community.com/tools/wiki/heroes/eleonora.html</a>
+    <a class="u" href="https://www.whiteoutsurvival-community.com/tools/wiki/heroes/mia.html" target="_blank" rel="noopener">https://www.whiteoutsurvival-community.com/tools/wiki/heroes/mia.html</a>
+    <a class="u" href="https://www.whiteoutsurvival-community.com/tools/wiki/heroes/rufus.html" target="_blank" rel="noopener">https://www.whiteoutsurvival-community.com/tools/wiki/heroes/rufus.html</a>
+    <a class="u" href="https://www.whiteoutsurvival-community.com/tools/wiki/heroes/hendrik.html" target="_blank" rel="noopener">https://www.whiteoutsurvival-community.com/tools/wiki/heroes/hendrik.html</a>
+    <a class="u" href="https://www.whiteoutsurvival-community.com/tools/wiki/heroes/gwen.html" target="_blank" rel="noopener">https://www.whiteoutsurvival-community.com/tools/wiki/heroes/gwen.html</a>
+    <a class="u" href="https://www.whiteoutsurvival-community.com/tools/wiki/heroes/jessie.html" target="_blank" rel="noopener">https://www.whiteoutsurvival-community.com/tools/wiki/heroes/jessie.html</a></li>
+</ul>
+
+<footer>
+  <p>Numbers verified by direct calculation. If a figure here disagrees with something you were told earlier, the arithmetic above is the tie-breaker, and every step is written out so you can check it yourself.</p>
+</footer>
+
+</div>
+</body>
+</html>
